@@ -252,9 +252,10 @@ export function StatsBlock() {
   ];
 
   return (
-    <section className="np-block np-block--white" aria-label={t("title")}>
-      <div className="np-block__inner np-stats">
-        <div>
+    <section className="np-block np-block--white np-stats-sec" aria-label={t("title")}>
+      <div className="np-stats__track">
+        <div className="np-stats__lead" aria-hidden />
+        <div className="np-stats__copy">
           <h2 className="np-h2">{t("title")}</h2>
           <p className="np-muted">{t("subtitle")}</p>
         </div>

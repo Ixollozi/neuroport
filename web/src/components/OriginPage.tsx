@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import { useLead } from "@/components/LeadModal";
 
@@ -52,6 +52,10 @@ type OriginSection = {
   bg: string;
   br: string;
   nodes: OriginNode[];
+  drag?: boolean;
+  scrollW?: number;
+  tab?: string;
+  overlayTop?: number;
 };
 
 export type OriginLayouts = {
@@ -123,7 +127,23 @@ function rewriteHtml(html: string, locale: string) {
   return clean.replace(/href="([^"]*)"/g, (_, href) => `href="${mapHref(href, locale)}"`);
 }
 
-function NodeView({ node, locale, onLead }: { node: OriginNode; locale: string; onLead: () => void }) {
+function plain(html: string) {
+  return html.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function NodeView({
+  node,
+  locale,
+  onLead,
+  tab,
+  onTab,
+}: {
+  node: OriginNode;
+  locale: string;
+  onLead: () => void;
+  tab: string;
+  onTab: (id: string) => void;
+}) {
   const z = node.zoom || 1;
   const href = mapHref(node.href, locale);
   const lead = href === "#lead";
@@ -164,6 +184,14 @@ function NodeView({ node, locale, onLead }: { node: OriginNode; locale: string; 
     overflow: node.of,
     mixBlendMode: node.blend === "normal" ? undefined : (node.blend as React.CSSProperties["mixBlendMode"]),
   };
+  const label = plain(node.html || "");
+  const tabId = label === "Врачи" ? "1" : label === "Клиенты" ? "2" : "";
+  if (tabId) {
+    style.backgroundColor = tab === tabId ? "rgb(190, 191, 179)" : "rgb(246, 246, 245)";
+    style.cursor = "pointer";
+  }
+  const innerHtml = node.html ? rewriteHtml(node.html, locale) : "";
+  const nestedLink = /<a\b/i.test(innerHtml);
   const inner = (
     <>
       {node.img ? (
@@ -173,10 +201,17 @@ function NodeView({ node, locale, onLead }: { node: OriginNode; locale: string; 
       {node.video ? (
         <video src={node.video} poster={node.poster || undefined} autoPlay muted loop playsInline />
       ) : null}
-      {node.html ? <span dangerouslySetInnerHTML={{ __html: rewriteHtml(node.html, locale) }} /> : null}
+      {innerHtml ? <span dangerouslySetInnerHTML={{ __html: innerHtml }} /> : null}
     </>
   );
-  if (href && !lead) {
+  if (tabId) {
+    return (
+      <button type="button" className="np-origin__el" style={style} onClick={() => onTab(tabId)}>
+        {inner}
+      </button>
+    );
+  }
+  if (href && !lead && !nestedLink) {
     return (
       <a className="np-origin__el" href={href} style={style}>
         {inner}
@@ -197,39 +232,133 @@ function NodeView({ node, locale, onLead }: { node: OriginNode; locale: string; 
   );
 }
 
+function DragTrack({ width, height, children }: { width: number; height: number; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let active = false;
+    let sx = 0;
+    let sl = 0;
+    let moved = false;
+    let shield: HTMLDivElement | null = null;
+    const closeHand = () => {
+      el.classList.add("is-grabbing");
+      document.documentElement.classList.add("np-grabbing");
+      if (shield) return;
+      shield = document.createElement("div");
+      shield.className = "np-grab-shield";
+      document.body.appendChild(shield);
+    };
+    const openHand = () => {
+      active = false;
+      el.classList.remove("is-grabbing");
+      document.documentElement.classList.remove("np-grabbing");
+      shield?.remove();
+      shield = null;
+    };
+    const down = (e: PointerEvent) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      e.preventDefault();
+      active = true;
+      moved = false;
+      sx = e.clientX;
+      sl = el.scrollLeft;
+      closeHand();
+    };
+    const move = (e: PointerEvent) => {
+      if (!active) return;
+      const stage = el.closest(".np-stage") as HTMLElement | null;
+      const zoom = parseFloat(stage?.style.zoom || "") || 1;
+      const dx = (e.clientX - sx) / zoom;
+      if (Math.abs(dx) > 4) moved = true;
+      el.scrollLeft = sl - dx;
+    };
+    const up = () => {
+      if (!active && !shield) return;
+      openHand();
+    };
+    const click = (e: MouseEvent) => {
+      if (!moved) return;
+      e.preventDefault();
+      e.stopPropagation();
+      moved = false;
+    };
+    el.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    el.addEventListener("click", click, true);
+    return () => {
+      el.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      el.removeEventListener("click", click, true);
+      el.classList.remove("is-grabbing");
+      document.documentElement.classList.remove("np-grabbing");
+      shield?.remove();
+    };
+  }, []);
+  return (
+    <div className="np-origin__drag" ref={ref}>
+      <div className="np-origin__drag-in" style={{ width, height }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 function Layout({
   layout,
   mode,
   locale,
   onLead,
+  tab,
+  onTab,
 }: {
   layout: OriginLayouts["d"];
   mode: "d" | "m";
   locale: string;
   onLead: () => void;
+  tab: string;
+  onTab: (id: string) => void;
 }) {
   return (
     <div
       className={`np-origin np-origin--${mode}`}
       style={{ height: layout.h, background: layout.bodyBg }}
     >
-      {layout.secs.map((sec, i) => (
-        <section
-          key={i}
-          className="np-origin__sec"
-          style={{
-            top: sec.top,
-            height: sec.h,
-            width: sec.w,
-            background: sec.bg,
-            borderRadius: sec.br,
-          }}
-        >
-          {sec.nodes.map((node, j) => (
-            <NodeView key={j} node={node} locale={locale} onLead={onLead} />
-          ))}
-        </section>
-      ))}
+      {layout.secs.map((sec, i) => {
+        const hidden = !!sec.tab && sec.tab !== tab;
+        const nodes = sec.nodes.map((node, j) => (
+          <NodeView key={j} node={node} locale={locale} onLead={onLead} tab={tab} onTab={onTab} />
+        ));
+        const wide = sec.scrollW || Math.max(sec.w, ...sec.nodes.map((n) => n.x + n.w));
+        return (
+          <section
+            key={i}
+            className={sec.drag ? "np-origin__sec np-origin__sec--drag" : "np-origin__sec"}
+            style={{
+              top: sec.overlayTop ?? sec.top,
+              height: sec.h,
+              width: sec.w,
+              background: sec.bg,
+              borderRadius: sec.br,
+              visibility: hidden ? "hidden" : undefined,
+              pointerEvents: hidden ? "none" : undefined,
+            }}
+          >
+            {sec.drag ? (
+              <DragTrack width={wide} height={sec.h}>
+                {nodes}
+              </DragTrack>
+            ) : (
+              nodes
+            )}
+          </section>
+        );
+      })}
     </div>
   );
 }
@@ -238,6 +367,7 @@ export function OriginPage({ data, bare = false }: { data: OriginLayouts; bare?:
   const locale = useLocale();
   const { openLead } = useLead();
   const mobile = useRef<HTMLDivElement>(null);
+  const [tab, setTab] = useState("1");
 
   useEffect(() => {
     document.body.classList.toggle("np-article", bare);
@@ -265,10 +395,10 @@ export function OriginPage({ data, bare = false }: { data: OriginLayouts; bare?:
 
   return (
     <>
-      <Layout layout={data.d} mode="d" locale={locale} onLead={openLead} />
+      <Layout layout={data.d} mode="d" locale={locale} onLead={openLead} tab={tab} onTab={setTab} />
       <div className="np-origin-mobile">
         <div ref={mobile}>
-          <Layout layout={data.m} mode="m" locale={locale} onLead={openLead} />
+          <Layout layout={data.m} mode="m" locale={locale} onLead={openLead} tab={tab} onTab={setTab} />
         </div>
       </div>
     </>

@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useLang } from "@/components/LangProvider";
 import { PageHero } from "@/components/PageHero";
 import { faqItems } from "@/content/site";
-import type { Locale } from "@/i18n/routing";
 
 export function FaqPageContent({ hideHero = false }: { hideHero?: boolean }) {
   const t = useTranslations("nav");
-  const locale = useLocale() as Locale;
+  const { locale } = useLang();
   const [open, setOpen] = useState<number | null>(0);
 
   return (

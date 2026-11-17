@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useLang } from "@/components/LangProvider";
 import { Link } from "@/i18n/navigation";
 import { useLead } from "@/components/LeadModal";
 import {
@@ -10,11 +11,10 @@ import {
   doctorReviews,
   institutions,
 } from "@/content/site";
-import type { Locale } from "@/i18n/routing";
 
 export function RehabBlock() {
   const t = useTranslations();
-  const locale = useLocale() as Locale;
+  const { locale } = useLang();
   const rows = diseases.slice(0, 6);
 
   return (
@@ -163,7 +163,7 @@ export function DevicesBlock() {
 
 export function ReviewsBlock() {
   const t = useTranslations("reviews");
-  const locale = useLocale() as Locale;
+  const { locale } = useLang();
   const [tab, setTab] = useState<"doctors" | "clients">("doctors");
   const [start, setStart] = useState(0);
   const photos: Record<string, string> = {
@@ -238,6 +238,9 @@ export function ReviewsBlock() {
             </article>
           ))}
         </div>
+        <Link href="/reviews" className="np-pill np-pill--dark np-mobile-all">
+          {t("all")}
+        </Link>
       </div>
     </section>
   );
@@ -279,7 +282,7 @@ export function StatsBlock() {
 
 export function PlacesBlock() {
   const t = useTranslations("places");
-  const locale = useLocale() as Locale;
+  const { locale } = useLang();
   const [start, setStart] = useState(0);
   const visible = [0, 1, 2].map((i) => institutions[(start + i) % institutions.length]);
 
@@ -317,6 +320,9 @@ export function PlacesBlock() {
             </article>
           ))}
         </div>
+        <Link href="/institutions" className="np-pill np-pill--dark np-mobile-all">
+          {t("all")}
+        </Link>
       </div>
     </section>
   );

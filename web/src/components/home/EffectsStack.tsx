@@ -20,6 +20,7 @@ type CardDef = {
   titleKey: "neuroTitle" | "whyTitle" | "title";
   bodyKey: "neuroBody" | "whyBody" | "body";
   media: string;
+  mediaPhone: string;
   video?: string;
   cta?: boolean;
 };
@@ -30,18 +31,21 @@ const CARDS: CardDef[] = [
     titleKey: "neuroTitle",
     bodyKey: "neuroBody",
     media: "/media/sections/fx-cards/card-1.png",
+    mediaPhone: "/media/sections/fx-cards/card-1-m.png",
   },
   {
     key: "why",
     titleKey: "whyTitle",
     bodyKey: "whyBody",
     media: "/media/sections/fx-cards/card-2.png",
+    mediaPhone: "/media/sections/fx-cards/card-2-m.png",
   },
   {
     key: "effects",
     titleKey: "title",
     bodyKey: "body",
     media: "/media/sections/fx-cards/card-3.jpg",
+    mediaPhone: "/media/sections/fx-cards/card-3-m.jpg",
     video: "/media/brain.mp4",
     cta: true,
   },
@@ -78,11 +82,11 @@ export function EffectsStack() {
           }
           style={{ zIndex: i + 1 } as CSSProperties}
         >
-          <article className="np-fx-card">
+          <article className={`np-fx-card np-fx-card--${card.key}`}>
             <div className="np-fx-card__frame">
               {card.video ? (
                 <video
-                  className="np-fx-card__media"
+                  className="np-fx-card__media np-fx-card__media--desk"
                   src={card.video}
                   poster={card.media}
                   autoPlay
@@ -94,13 +98,25 @@ export function EffectsStack() {
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  className="np-fx-card__media"
+                  className="np-fx-card__media np-fx-card__media--desk"
                   src={card.media}
                   alt=""
                   draggable={false}
                   decoding="async"
                 />
               )}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                className={
+                  card.key === "effects"
+                    ? "np-fx-card__media np-fx-card__media--phone np-fx-card__media--brain"
+                    : "np-fx-card__media np-fx-card__media--phone"
+                }
+                src={card.mediaPhone}
+                alt=""
+                draggable={false}
+                decoding="async"
+              />
               <div className="np-fx-card__copy">
                 <h2 className="np-fx-card__title">{t(card.titleKey)}</h2>
                 <p className="np-fx-card__body">{t(card.bodyKey)}</p>

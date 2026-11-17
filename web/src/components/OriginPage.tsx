@@ -123,8 +123,19 @@ function mapHref(href: string, locale: string) {
 function rewriteHtml(html: string, locale: string) {
   const clean = html
     .replace(/<style[\s\S]*?<\/style>/gi, "")
-    .replace(/<script[\s\S]*?<\/script>/gi, "");
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/rgb\(\s*255\s*,\s*133\s*,\s*98\s*\)/gi, "#212429")
+    .replace(/#ff8562/gi, "#212429");
   return clean.replace(/href="([^"]*)"/g, (_, href) => `href="${mapHref(href, locale)}"`);
+}
+
+function ink(color: string, bg: string) {
+  if (!/255\s*,\s*133\s*,\s*98|#ff8562/i.test(color)) return color;
+  return /34\s*,\s*36\s*,\s*41|33\s*,\s*36\s*,\s*41|26\s*,\s*29/.test(bg) ? "#fff" : "#212429";
+}
+
+function plate(bg: string) {
+  return /255\s*,\s*133\s*,\s*98|#ff8562/i.test(bg) ? "#212429" : bg;
 }
 
 function plain(html: string) {
@@ -155,8 +166,8 @@ function NodeView({
     height: node.h,
     zIndex: node.z,
     opacity: Number(node.op) || 1,
-    color: node.color,
-    backgroundColor: node.bg,
+    color: ink(node.color, node.bg),
+    backgroundColor: plate(node.bg),
     backgroundImage: node.bi || undefined,
     backgroundSize: node.bsize === "auto" ? undefined : scalePx(node.bsize, z),
     backgroundPosition: node.bpos,

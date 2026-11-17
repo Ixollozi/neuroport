@@ -20,8 +20,10 @@ export function HomePage() {
       <BentoBlock />
       <EffectsStack />
       <RestoreBlock />
-      <DevicesBlock />
-      <ReviewsBlock />
+      <div className="np-slope">
+        <DevicesBlock />
+        <ReviewsBlock />
+      </div>
       <StatsBlock />
       <PlacesBlock />
     </div>

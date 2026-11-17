@@ -6,10 +6,14 @@ import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useLead } from "@/components/LeadModal";
 import { SiteMenu } from "@/components/SiteMenu";
+import { useLang } from "@/components/LangProvider";
+import type { Locale } from "@/i18n/routing";
 
 export function SiteHeader() {
   const t = useTranslations("nav");
   const pathname = usePathname();
+  const { locale, setLocale } = useLang();
+  const otherLocale: Locale = locale === "uz" ? "ru" : "uz";
   const { openLead } = useLead();
   const [menuOpen, setMenuOpen] = useState(false);
   const isHome = pathname === "/" || pathname === "";
@@ -56,8 +60,11 @@ export function SiteHeader() {
             <Link href="/contacts" className="np-header__pill">
               {t("buy")}
             </Link>
-            <button type="button" className="np-header__pill" onClick={openLead}>
+            <button type="button" className="np-header__pill np-header__pill--ask" onClick={openLead}>
               {t("ask")}
+            </button>
+            <button type="button" className="np-header__lang" onClick={() => setLocale(otherLocale)}>
+              {otherLocale.toUpperCase()}
             </button>
             <button
               type="button"

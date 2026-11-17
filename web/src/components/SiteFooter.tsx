@@ -1,14 +1,14 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useLang } from "@/components/LangProvider";
 import { Link } from "@/i18n/navigation";
 import { useLead } from "@/components/LeadModal";
 import { diseases, site } from "@/content/site";
-import type { Locale } from "@/i18n/routing";
 
 export function SiteFooter() {
   const t = useTranslations();
-  const locale = useLocale() as Locale;
+  const { locale } = useLang();
   const { openLead } = useLead();
   const left = diseases.slice(0, 4);
   const right = diseases.slice(4, 8);

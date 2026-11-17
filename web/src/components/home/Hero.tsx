@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useLang } from "@/components/LangProvider";
 
 const HERO_VIDEO = "/media/hero.mp4";
 
 export function Hero() {
   const t = useTranslations("hero");
-  const locale = useLocale();
+  const { locale } = useLang();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [useVideo, setUseVideo] = useState(false);
 
@@ -107,7 +108,7 @@ export function Hero() {
           <svg width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden>
             <path
               d="M1 1L5 5L9 1"
-              stroke="#212429"
+              stroke="currentColor"
               strokeWidth="1.4"
               strokeLinecap="round"
               strokeLinejoin="round"

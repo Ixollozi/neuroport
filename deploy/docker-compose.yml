@@ -1,0 +1,82 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-neyroport}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-neyroport}
+      POSTGRES_DB: ${POSTGRES_DB:-neyroport}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-neyroport} -d ${POSTGRES_DB:-neyroport}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: ../web
+      dockerfile: ../deploy/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-neyroport}:${POSTGRES_PASSWORD:-neyroport}@db:5432/${POSTGRES_DB:-neyroport}
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET}
+      ADMIN_BOOTSTRAP_EMAIL: ${ADMIN_BOOTSTRAP_EMAIL:-}
+      ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_BOOTSTRAP_PASSWORD:-}
+      NODE_ENV: production
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - media:/app/public/media
+      - app_logs:/var/log/neyroport
+    expose:
+      - "3000"
+
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER:-neyroport}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-neyroport}
+      PGDATABASE: ${POSTGRES_DB:-neyroport}
+      BACKUP_DIR: /backups
+    volumes:
+      - backups:/backups
+      - media:/media:ro
+      - ./backup/crontab:/etc/crontabs/root:ro
+      - ./backup/backup.sh:/usr/local/bin/backup.sh:ro
+    entrypoint: ["/bin/sh", "-c", "chmod +x /usr/local/bin/backup.sh; crond -f -l 2"]
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      - web
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/neyroport.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+      - media:/var/www/media:ro
+
+  # Optional Redis for multi-instance rate-limit / notify queue (phase 5):
+  # redis:
+  #   image: redis:7-alpine
+  #   restart: unless-stopped
+  #   volumes:
+  #     - redisdata:/data
+
+volumes:
+  pgdata:
+  backups:
+  media:
+  app_logs:
+  # redisdata:

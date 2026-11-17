@@ -1,13 +1,14 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { PageHero } from "@/components/PageHero";
 import { AskCta } from "@/components/AskCta";
-import { site } from "@/content/site";
+import { getSiteSettings } from "@/server/settings/get-site-settings";
 import type { Locale } from "@/i18n/routing";
 
 export async function ContactsPageContent() {
   const t = await getTranslations("nav");
   const tc = await getTranslations("contacts");
   const locale = (await getLocale()) as Locale;
+  const site = await getSiteSettings();
 
   return (
     <>

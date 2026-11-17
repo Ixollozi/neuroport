@@ -2,11 +2,12 @@
 
 import { useTranslations } from "next-intl";
 import { useLead } from "@/components/LeadModal";
-import { site } from "@/content/site";
+import { useSiteSettings } from "@/components/SiteSettingsProvider";
 
 export function AskCta() {
   const t = useTranslations();
   const { openLead } = useLead();
+  const site = useSiteSettings();
 
   return (
     <aside className="ask-panel">

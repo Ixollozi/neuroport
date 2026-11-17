@@ -2772,3 +2772,263 @@ html.np-fit .np-menu__sheet {
   transform: none;
   margin: 0;
 }
+
+/* Public lead modal — match origin Tilda t702 popup */
+.np-lead {
+  position: fixed;
+  inset: 0;
+  z-index: 120000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.75);
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.np-lead__card {
+  width: min(560px, 100%);
+  background: #fff;
+  color: #222429;
+  padding: 40px 45px;
+  box-shadow: none;
+  border-radius: 0;
+  position: relative;
+}
+
+.np-lead__title {
+  margin: 0 0 28px;
+  text-align: center;
+  font-family: Inter, Arial, sans-serif;
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: #222429;
+  letter-spacing: -0.01em;
+}
+
+.np-lead__form {
+  display: flex;
+  flex-direction: column;
+}
+
+.np-lead__honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.np-lead__field {
+  margin: 0 0 25px;
+}
+
+.np-lead__field input,
+.np-lead__field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background: transparent;
+  color: #222429;
+  font-family: Inter, Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.np-lead__field input {
+  height: 60px;
+  padding: 0 20px;
+}
+
+.np-lead__field textarea {
+  min-height: 106px;
+  padding: 16px 20px;
+  resize: vertical;
+}
+
+.np-lead__field input::placeholder,
+.np-lead__field textarea::placeholder {
+  color: #a0a0a0;
+  opacity: 1;
+}
+
+.np-lead__field input:focus,
+.np-lead__field textarea:focus {
+  border-color: #888;
+}
+
+.np-lead__phone {
+  display: flex;
+  align-items: center;
+  height: 60px;
+  padding: 0 20px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+.np-lead__phone:focus-within {
+  border-color: #888;
+}
+
+.np-lead__phone-flag {
+  width: 22px;
+  height: 16px;
+  flex: 0 0 auto;
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.np-lead__phone-code {
+  flex: 0 0 auto;
+  color: #222429;
+  font-size: 16px;
+  line-height: 1;
+  user-select: none;
+}
+
+.np-lead__phone input {
+  height: 100%;
+  border: 0 !important;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.np-lead__phone input:focus {
+  border: 0 !important;
+}
+
+.np-lead__consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 25px;
+  font-size: 15px;
+  line-height: 1.35;
+  color: #222429;
+  cursor: pointer;
+  user-select: none;
+}
+
+.np-lead__check {
+  position: relative;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+
+.np-lead__check input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.np-lead__check-box {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.np-lead__check input:checked + .np-lead__check-box {
+  background: #222429;
+  border-color: #222429;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2' d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
+  background-size: 12px 12px;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.np-lead__check input:focus-visible + .np-lead__check-box {
+  outline: 2px solid #222429;
+  outline-offset: 2px;
+}
+
+.np-lead__submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 54px;
+  border: 0;
+  border-radius: 32px;
+  background: #222429;
+  color: #fff;
+  font-family: Inter, Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.np-lead__submit:hover:not(:disabled) {
+  background: #3a3e45;
+}
+
+.np-lead__submit:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.np-lead__error {
+  margin: 14px 0 0;
+  text-align: center;
+  color: #b42318;
+  font-size: 14px;
+}
+
+.np-lead__success {
+  text-align: center;
+}
+
+.np-lead__success p {
+  margin: 8px 0 28px;
+  font-size: 18px;
+  line-height: 1.4;
+  color: #222429;
+}
+
+@media (max-width: 640px) {
+  .np-lead {
+    padding: 12px;
+    align-items: flex-start;
+    padding-top: 56px;
+  }
+
+  .np-lead__card {
+    padding: 28px 22px;
+  }
+
+  .np-lead__title {
+    font-size: 24px;
+    margin-bottom: 22px;
+  }
+
+  .np-lead__field input,
+  .np-lead__phone {
+    height: 52px;
+  }
+
+  .np-lead__field {
+    margin-bottom: 18px;
+  }
+}

@@ -1,0 +1,139 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum LeadStatus {
+  new
+  in_progress
+  done
+}
+
+enum ReviewKind {
+  doctor
+  client
+}
+
+model AdminUser {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  passwordHash String
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  auditLogs    AuditLog[]
+}
+
+model Lead {
+  id        String     @id @default(cuid())
+  name      String
+  phone     String
+  message   String     @default("")
+  consent   Boolean    @default(true)
+  status    LeadStatus @default(new)
+  note      String     @default("")
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([phone])
+}
+
+model SiteSettings {
+  id        String   @id @default("default")
+  phones    String[]
+  email     String
+  addressRu String
+  addressUz String
+  telegram  String
+  max       String
+  vk        String
+  youtube   String
+  priceFrom String
+  updatedAt DateTime @updatedAt
+  updatedBy String?
+}
+
+model AuditLog {
+  id        String     @id @default(cuid())
+  action    String
+  entity    String
+  entityId  String?
+  meta      Json?
+  adminId   String?
+  admin     AdminUser? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  createdAt DateTime   @default(now())
+
+  @@index([createdAt])
+  @@index([entity])
+}
+
+model NewsPost {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  date      DateTime
+  titleRu   String
+  titleUz   String
+  excerptRu String
+  excerptUz String
+  bodyRu    String   @default("")
+  bodyUz    String   @default("")
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([published, date])
+}
+
+model FaqItem {
+  id        String   @id @default(cuid())
+  sortOrder Int      @default(0)
+  qRu       String
+  qUz       String
+  aRu       String
+  aUz       String
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([published, sortOrder])
+}
+
+model Review {
+  id        String     @id @default(cuid())
+  kind      ReviewKind
+  sortOrder Int        @default(0)
+  photoKey  String     @default("")
+  nameRu    String
+  nameUz    String
+  roleRu    String     @default("")
+  roleUz    String     @default("")
+  topicRu   String     @default("")
+  topicUz   String     @default("")
+  textRu    String
+  textUz    String
+  published Boolean    @default(true)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([kind, published, sortOrder])
+}
+
+model Institution {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  sortOrder Int      @default(0)
+  cityRu    String
+  cityUz    String
+  nameRu    String
+  nameUz    String
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([published, sortOrder])
+}

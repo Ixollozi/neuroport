@@ -11,3 +11,11 @@
 Rules: `.cursor/rules/pixel-perfect-clone.mdc`, `neyroport-stack.mdc`, `frontend-adaptive.mdc`.
 
 Фронт: адаптив как на neyroport.ru — телефон как их телефон, ПК как их ПК, масштаб браузера как у них. Правило `frontend-adaptive.mdc` всегда включено.
+
+## Backend / admin
+
+**backend/admin ≠ pixel-perfect clone work.** Do not refactor public homepage CSS, `OriginPage`, fx-scrub, or `FitStage` for admin/API tasks.
+
+- Admin UI lives under `/[locale]/admin` with its own `admin.css` — no `SiteHeader` / `FitStage` chrome.
+- Public contacts come from DB `SiteSettings` with fallback to `web/src/content/site.ts`.
+- Do not CMS-edit `web/src/content/origin/*.json` (absolute layout artifacts).

@@ -5,12 +5,16 @@ import { useTranslations } from "next-intl";
 import { useLang } from "@/components/LangProvider";
 import { Link } from "@/i18n/navigation";
 import { useLead } from "@/components/LeadModal";
-import {
-  clientReviews,
-  diseases,
-  doctorReviews,
-  institutions,
-} from "@/content/site";
+import { useSiteSettings } from "@/components/SiteSettingsProvider";
+import { useCmsContent } from "@/components/CmsContentProvider";
+import { diseases } from "@/content/site";
+
+function formatPriceFrom(raw: string, locale: string) {
+  const digits = raw.replace(/[^\d]/g, "");
+  const spaced = (digits || raw).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  if (locale === "uz") return `${spaced} so'm dan`;
+  return `от ${spaced} ₽`;
+}
 
 export function RehabBlock() {
   const t = useTranslations();
@@ -48,6 +52,9 @@ export function RehabBlock() {
 
 export function BentoBlock() {
   const t = useTranslations("product");
+  const { locale } = useLang();
+  const settings = useSiteSettings();
+  const priceSum = formatPriceFrom(settings.priceFrom, locale);
 
   return (
     <section className="np-block np-block--bento" aria-label={t("unique")}>
@@ -72,7 +79,7 @@ export function BentoBlock() {
             <article className="np-card np-bento__price">
               <h3>{t("priceLabel")}</h3>
               <p className="np-muted">{t("priceNote")}</p>
-              <p className="np-bento__sum">{t("price")}</p>
+              <p className="np-bento__sum">{priceSum}</p>
             </article>
           </div>
           <div className="np-bento__col">
@@ -164,6 +171,7 @@ export function DevicesBlock() {
 export function ReviewsBlock() {
   const t = useTranslations("reviews");
   const { locale } = useLang();
+  const { reviews } = useCmsContent();
   const [tab, setTab] = useState<"doctors" | "clients">("doctors");
   const [start, setStart] = useState(0);
   const photos: Record<string, string> = {
@@ -175,8 +183,11 @@ export function ReviewsBlock() {
     anna: "/media/avatar-5.jpg",
     evgeniya: "/media/avatar-5.jpg",
   };
-  const list = tab === "doctors" ? doctorReviews : clientReviews;
-  const visible = [0, 1, 2].map((i) => list[(start + i) % list.length]);
+  const list = reviews.filter((r) =>
+    tab === "doctors" ? r.kind === "doctor" : r.kind === "client",
+  );
+  const safeList = list.length ? list : reviews;
+  const visible = [0, 1, 2].map((i) => safeList[(start + i) % safeList.length]).filter(Boolean);
 
   return (
     <section className="np-block" aria-label={t("title")}>
@@ -212,10 +223,20 @@ export function ReviewsBlock() {
             <Link href="/reviews" className="np-pill np-pill--dark">
               {t("all")}
             </Link>
-            <button type="button" aria-label="prev" onClick={() => setStart((s) => (s + list.length - 1) % list.length)}>
+            <button
+              type="button"
+              aria-label="prev"
+              onClick={() =>
+                setStart((s) => (s + safeList.length - 1) % Math.max(1, safeList.length))
+              }
+            >
               ‹
             </button>
-            <button type="button" aria-label="next" onClick={() => setStart((s) => (s + 1) % list.length)}>
+            <button
+              type="button"
+              aria-label="next"
+              onClick={() => setStart((s) => (s + 1) % Math.max(1, safeList.length))}
+            >
               ›
             </button>
           </div>
@@ -224,9 +245,9 @@ export function ReviewsBlock() {
           {visible.map((item) => (
             <article key={item.id} className="np-card np-review">
               <div className="np-review__who">
-                {photos[item.id] ? (
+                {photos[item.photoKey] ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img className="np-review__avatar" src={photos[item.id]} alt="" />
+                  <img className="np-review__avatar" src={photos[item.photoKey]} alt="" />
                 ) : null}
                 <h3>{item.name[locale]}</h3>
               </div>
@@ -234,7 +255,9 @@ export function ReviewsBlock() {
                 “
               </p>
               <p>{item.text[locale]}</p>
-              <p className="np-muted">{"role" in item ? item.role[locale] : item.topic[locale]}</p>
+              <p className="np-muted">
+                {item.kind === "doctor" ? item.role[locale] : item.topic[locale]}
+              </p>
             </article>
           ))}
         </div>
@@ -283,8 +306,12 @@ export function StatsBlock() {
 export function PlacesBlock() {
   const t = useTranslations("places");
   const { locale } = useLang();
+  const { institutions } = useCmsContent();
   const [start, setStart] = useState(0);
-  const visible = [0, 1, 2].map((i) => institutions[(start + i) % institutions.length]);
+  const len = Math.max(1, institutions.length);
+  const visible = [0, 1, 2]
+    .map((i) => institutions[(start + i) % len])
+    .filter(Boolean);
 
   return (
     <section className="np-block" aria-label={t("title")}>
@@ -299,10 +326,18 @@ export function PlacesBlock() {
             <Link href="/institutions" className="np-pill np-pill--dark">
               {t("all")}
             </Link>
-            <button type="button" aria-label="prev" onClick={() => setStart((s) => (s + institutions.length - 1) % institutions.length)}>
+            <button
+              type="button"
+              aria-label="prev"
+              onClick={() => setStart((s) => (s + len - 1) % len)}
+            >
               ‹
             </button>
-            <button type="button" aria-label="next" onClick={() => setStart((s) => (s + 1) % institutions.length)}>
+            <button
+              type="button"
+              aria-label="next"
+              onClick={() => setStart((s) => (s + 1) % len)}
+            >
               ›
             </button>
           </div>

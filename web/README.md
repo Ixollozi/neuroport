@@ -1,35 +1,12 @@
-# NeyroPort (Uzbekistan)
-
-Quality rebuild of [neyroport.ru](https://neyroport.ru/) for the Uzbek market.
-
-## Stack
-
-- Next.js App Router + TypeScript + Tailwind CSS v4
-- `next-intl` — locales `uz` (default) and `ru`
-- Lead forms → `POST /api/leads` (JSON file store) + `/admin` viewer
-- Content in `src/content/site.ts` + `messages/*.json` (CMS-ready shape)
-
-## Develop
+# web — Next.js app
 
 ```bash
-cd web
 npm install
+npm run db:dev    # embedded Postgres + migrate + bootstrap + seed
 npm run dev
 ```
 
-Open http://localhost:3000 → redirects to `/uz`.
+- Health: `/api/health`
+- Admin: `/uz/admin/login`
 
-Admin leads: http://localhost:3000/uz/admin with token from `.env.local`.
-
-## Scripts
-
-- `npm run dev` — local server
-- `npm run build` — production build
-- `npm run start` — serve build
-- `npm run lint` — ESLint
-
-## Notes
-
-- Brand accent `#FF8562`, Inter, warm off-white surfaces
-- UZ contacts in `src/content/site.ts` are placeholders until client confirms
-- Payload/full CMS can replace content files later without changing routes
+Public design under `src/components/home`, `OriginPage`, `globals.css` is clone-critical — do not refactor for admin work.

@@ -1,11 +1,12 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { PageHero } from "@/components/PageHero";
-import { institutions } from "@/content/site";
+import { getInstitutions } from "@/server/content/get-content";
 import type { Locale } from "@/i18n/routing";
 
 export async function InstitutionsPageContent() {
   const t = await getTranslations("nav");
   const locale = (await getLocale()) as Locale;
+  const institutions = await getInstitutions();
 
   return (
     <>
@@ -14,10 +15,7 @@ export async function InstitutionsPageContent() {
         <div className="container-np">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {institutions.map((item) => (
-              <article
-                key={item.slug}
-                className="rounded-[22px] bg-[#f4f3f0] p-6"
-              >
+              <article key={item.slug} className="rounded-[22px] bg-[#f4f3f0] p-6">
                 <p className="mb-2 text-[11px] uppercase tracking-[0.1em] text-[var(--accent)]">
                   {item.city[locale]}
                 </p>

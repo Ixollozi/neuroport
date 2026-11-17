@@ -7,9 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { useLead } from "@/components/LeadModal";
 import { useLang } from "@/components/LangProvider";
 import { diseases } from "@/content/site";
-
-const MENU_EMAIL = "office@neyroport.ru";
-const MENU_PHONES = ["8(800)101-34-60", "+7(911)920-17-54"];
+import { useSiteSettings } from "@/components/SiteSettingsProvider";
 
 const LEFT = ["insult", "vestibulyarnie-narusheniya", "demieliniziruyushchie-zabolevaniya", "degenerativnye-zabolevaniya"];
 const RIGHT = ["sdvg", "dtsp", "insomniya", "rechevye-rasstroystva"];
@@ -27,6 +25,7 @@ export function SiteMenu({ onClose }: { onClose: () => void }) {
   const tc = useTranslations("common");
   const { locale } = useLang();
   const { openLead } = useLead();
+  const site = useSiteSettings();
   const bySlug = Object.fromEntries(diseases.map((d) => [d.slug, d]));
 
   const mainLinks = [
@@ -61,10 +60,10 @@ export function SiteMenu({ onClose }: { onClose: () => void }) {
       </nav>
 
       <div className="np-menu__side">
-        <a href={`mailto:${MENU_EMAIL}`} className="np-menu__email">
-          {MENU_EMAIL}
+        <a href={`mailto:${site.email}`} className="np-menu__email">
+          {site.email}
         </a>
-        {MENU_PHONES.map((phone) => (
+        {site.phones.map((phone) => (
           <a key={phone} href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="np-menu__phone">
             {phone}
           </a>
@@ -80,19 +79,19 @@ export function SiteMenu({ onClose }: { onClose: () => void }) {
           {t("ask")}
         </button>
         <div className="np-menu__socials">
-          <Social href="https://www.youtube.com/channel/UC4FEf5GFR-yHWuHOr5FGR3Q" label="YouTube">
+          <Social href={site.social.youtube} label="YouTube">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/media/menu-yt.svg" alt="" />
           </Social>
-          <Social href="https://vk.com/neyroport" label="VK">
+          <Social href={site.social.vk} label="VK">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/media/menu-vk.svg" alt="" />
           </Social>
-          <Social href="https://t.me/neyroport" label="Telegram">
+          <Social href={site.social.telegram} label="Telegram">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/media/menu-tg.svg" alt="" />
           </Social>
-          <Social href="https://max.ru/u/f9LHodD0cOJyqdX6q61gzwFpXqRI-FRHv9XQ7qaR4pCbtw2SecrWB0Ja7Pg" label="MAX">
+          <Social href={site.social.max} label="MAX">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/media/menu-max.png" alt="" />
           </Social>

@@ -1,0 +1,15 @@
+# Local Postgres only (app runs via npm run dev)
+services:
+  db:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: neyroport
+      POSTGRES_PASSWORD: neyroport
+      POSTGRES_DB: neyroport
+    volumes:
+      - pgdata_dev:/var/lib/postgresql/data
+
+volumes:
+  pgdata_dev:

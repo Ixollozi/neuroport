@@ -4,12 +4,14 @@ import { useTranslations } from "next-intl";
 import { useLang } from "@/components/LangProvider";
 import { Link } from "@/i18n/navigation";
 import { useLead } from "@/components/LeadModal";
-import { diseases, site } from "@/content/site";
+import { diseases } from "@/content/site";
+import { useSiteSettings } from "@/components/SiteSettingsProvider";
 
 export function SiteFooter() {
   const t = useTranslations();
   const { locale } = useLang();
   const { openLead } = useLead();
+  const site = useSiteSettings();
   const left = diseases.slice(0, 4);
   const right = diseases.slice(4, 8);
 

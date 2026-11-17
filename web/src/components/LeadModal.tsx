@@ -4,7 +4,9 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { useTranslations } from "next-intl";
@@ -42,10 +44,27 @@ export function useLead() {
 
 function LeadModal() {
   const t = useTranslations("lead");
-  const tc = useTranslations("common");
   const { open, closeLead } = useLead();
   const [status, setStatus] = useState<"idle" | "ok" | "err">("idle");
   const [pending, setPending] = useState(false);
+  const firstFieldRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setStatus("idle");
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const tId = window.setTimeout(() => firstFieldRef.current?.focus(), 50);
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") closeLead();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.clearTimeout(tId);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open, closeLead]);
 
   if (!open) return null;
 
@@ -61,9 +80,11 @@ function LeadModal() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: data.get("name"),
-          phone: data.get("phone"),
+          email: String(data.get("email") || "").trim(),
+          phone: String(data.get("phone") || "").trim(),
           message: data.get("message"),
           consent: data.get("consent") === "on",
+          website: data.get("website") || "",
         }),
       });
       if (!res.ok) throw new Error("fail");
@@ -76,69 +97,119 @@ function LeadModal() {
     }
   }
 
+  function onBackdropPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.target === e.currentTarget) closeLead();
+  }
+
   return (
     <div
-      className="np-overlay fixed inset-0 z-[80] flex items-end justify-center bg-black/45 p-4 sm:items-center"
+      className="np-lead"
       role="dialog"
       aria-modal="true"
-      aria-label={t("title")}
-      onClick={closeLead}
+      aria-labelledby="np-lead-title"
+      onPointerDown={onBackdropPointerDown}
     >
       <div
-        className="w-full max-w-md rounded-[24px] bg-white p-6 shadow-[var(--shadow)]"
-        onClick={(e) => e.stopPropagation()}
+        className="np-lead__card"
+        onPointerDown={(e) => e.stopPropagation()}
       >
-        <div className="mb-5 flex items-start justify-between gap-4">
-          <h2 className="text-xl font-medium tracking-tight">{t("title")}</h2>
-          <button
-            type="button"
-            className="btn-ghost !px-3 !py-2 text-sm"
-            onClick={closeLead}
-          >
-            {tc("close")}
-          </button>
-        </div>
-        <form className="space-y-3" onSubmit={onSubmit}>
-          <label className="block text-sm">
-            <span className="mb-1 block text-[var(--muted)]">{t("name")}</span>
+        <h2 id="np-lead-title" className="np-lead__title">
+          {t("title")}
+        </h2>
+
+        {status === "ok" ? (
+          <div className="np-lead__success">
+            <p>{t("success")}</p>
+            <button type="button" className="np-lead__submit" onClick={closeLead}>
+              {t("close")}
+            </button>
+          </div>
+        ) : (
+          <form className="np-lead__form" onSubmit={onSubmit}>
             <input
-              name="name"
-              required
-              className="w-full rounded-xl border border-[var(--line)] px-3 py-2.5 outline-none focus:border-[var(--accent)]"
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="np-lead__honeypot"
             />
-          </label>
-          <label className="block text-sm">
-            <span className="mb-1 block text-[var(--muted)]">{t("phone")}</span>
-            <input
-              name="phone"
-              required
-              inputMode="tel"
-              placeholder="+998"
-              className="w-full rounded-xl border border-[var(--line)] px-3 py-2.5 outline-none focus:border-[var(--accent)]"
-            />
-          </label>
-          <label className="block text-sm">
-            <span className="mb-1 block text-[var(--muted)]">{t("message")}</span>
-            <textarea
-              name="message"
-              rows={4}
-              className="w-full resize-y rounded-xl border border-[var(--line)] px-3 py-2.5 outline-none focus:border-[var(--accent)]"
-            />
-          </label>
-          <label className="flex items-start gap-2 text-sm text-[var(--muted)]">
-            <input name="consent" type="checkbox" required className="mt-1" />
-            <span>{t("consent")}</span>
-          </label>
-          <button className="btn-accent w-full" disabled={pending} type="submit">
-            {pending ? "…" : t("submit")}
-          </button>
-          {status === "ok" && (
-            <p className="text-sm text-emerald-700">{t("success")}</p>
-          )}
-          {status === "err" && (
-            <p className="text-sm text-red-600">{t("error")}</p>
-          )}
-        </form>
+
+            <div className="np-lead__field">
+              <input
+                ref={firstFieldRef}
+                name="name"
+                required
+                autoComplete="name"
+                placeholder={t("name")}
+                aria-label={t("name")}
+              />
+            </div>
+
+            <div className="np-lead__field">
+              <input
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder={t("email")}
+                aria-label={t("email")}
+              />
+            </div>
+
+            <div className="np-lead__field np-lead__phone">
+              <svg
+                className="np-lead__phone-flag"
+                viewBox="0 0 22 16"
+                aria-hidden
+              >
+                <rect width="22" height="16" fill="#1EB53A" />
+                <rect width="22" height="5.33" y="0" fill="#0099B5" />
+                <rect width="22" height="5.33" y="10.67" fill="#0099B5" />
+                <rect width="22" height="1.2" y="5.33" fill="#fff" />
+                <rect width="22" height="1.2" y="9.47" fill="#fff" />
+                <circle cx="4.2" cy="2.7" r="1.55" fill="#fff" />
+                <circle cx="4.75" cy="2.7" r="1.25" fill="#0099B5" />
+              </svg>
+              <span className="np-lead__phone-code" aria-hidden>
+                +998
+              </span>
+              <input
+                name="phone"
+                required
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="(00) 000-00-00"
+                aria-label={t("phone")}
+              />
+            </div>
+
+            <div className="np-lead__field">
+              <textarea
+                name="message"
+                rows={3}
+                placeholder={t("message")}
+                aria-label={t("message")}
+              />
+            </div>
+
+            <label className="np-lead__consent">
+              <span className="np-lead__check">
+                <input name="consent" type="checkbox" required />
+                <span className="np-lead__check-box" aria-hidden />
+              </span>
+              <span>{t("consent")}</span>
+            </label>
+
+            <button className="np-lead__submit" disabled={pending} type="submit">
+              {pending ? "…" : t("submit")}
+            </button>
+
+            {status === "err" ? (
+              <p className="np-lead__error">{t("error")}</p>
+            ) : null}
+          </form>
+        )}
       </div>
     </div>
   );

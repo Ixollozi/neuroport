@@ -106,12 +106,14 @@
     "requisites": "Rekvizitlar"
   },
   "lead": {
-    "title": "Savol berish",
+    "title": "Mutaxassisga savol berish",
     "name": "Ism",
+    "email": "Email",
     "phone": "Telefon",
     "message": "Xabar",
     "consent": "Shaxsiy maʼlumotlarni qayta ishlashga roziman",
     "submit": "Yuborish",
+    "close": "Yopish",
     "success": "Rahmat! Tez orada bogʻlanamiz.",
     "error": "Yuborilmadi. Qayta urinib koʻring yoki Telegramga yozing."
   },

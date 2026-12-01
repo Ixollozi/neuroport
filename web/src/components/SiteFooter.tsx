@@ -1,5 +1,6 @@
 "use client";
 
+import { BadgeCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useLang } from "@/components/LangProvider";
 import { Link } from "@/i18n/navigation";
@@ -56,7 +57,7 @@ export function SiteFooter() {
         <div className="np-footer__contacts">
           <a href={`mailto:${site.email}`}>{site.email}</a>
           {site.phones.map((phone) => (
-            <a key={phone} href={`tel:${phone.replace(/\s/g, "")}`}>
+            <a key={phone} href={`tel:${phone.replace(/[^\d+]/g, "")}`}>
               {phone}
             </a>
           ))}
@@ -91,8 +92,14 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="np-footer__bar">
-        <strong>НейроПорт</strong>
-        <span>{t("footer.company")}</span>
+        <div className="np-footer__brand">
+          <strong>{t("diseasesSection.brand")}</strong>
+          <span className="np-footer__dealer">
+            <BadgeCheck size={14} strokeWidth={1.9} aria-hidden />
+            <span>{t("footer.dealer")}</span>
+          </span>
+        </div>
+        <span className="np-footer__company">{t("footer.company")}</span>
       </div>
     </footer>
   );

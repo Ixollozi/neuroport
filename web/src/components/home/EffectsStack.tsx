@@ -57,7 +57,12 @@ export function EffectsStack() {
   useEffect(() => {
     const nodes = document.querySelectorAll<HTMLVideoElement>(".np-fx-card video");
     const play = (v: HTMLVideoElement) => {
+      v.defaultMuted = true;
       v.muted = true;
+      v.playsInline = true;
+      v.setAttribute("muted", "");
+      v.setAttribute("playsinline", "");
+      v.setAttribute("webkit-playsinline", "");
       v.play().catch(() => {});
     };
     const stops: Array<() => void> = [];
@@ -65,7 +70,11 @@ export function EffectsStack() {
       const onReady = () => play(v);
       play(v);
       v.addEventListener("loadeddata", onReady);
-      stops.push(() => v.removeEventListener("loadeddata", onReady));
+      v.addEventListener("canplay", onReady);
+      stops.push(() => {
+        v.removeEventListener("loadeddata", onReady);
+        v.removeEventListener("canplay", onReady);
+      });
     });
     return () => {
       stops.forEach((stop) => stop());

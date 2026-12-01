@@ -1,6 +1,6 @@
 export const site = {
   brand: "NeyroPort",
-  phones: ["+998 71 200 00 00", "+998 90 000 00 00"],
+  phones: ["+998 90 952 29 99", "+998 90 914 34 42"],
   email: "office@neyroport.uz",
   address: {
     ru: "г. Ташкент — адрес уточняется у менеджера",
@@ -12,7 +12,7 @@ export const site = {
     vk: "https://vk.com/neyroport",
     youtube: "https://www.youtube.com/channel/UC4FEf5GFR-yHWuHOr5FGR3Q",
   },
-  priceFrom: "69900",
+  priceFrom: "14500000",
 } as const;
 
 export type DiseaseSlug =

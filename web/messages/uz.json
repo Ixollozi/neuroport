@@ -34,7 +34,7 @@
     "method": "Translingual neyrostimulyatsiya",
     "unique": "Noyob usul",
     "priceLabel": "Narxi",
-    "price": "69 900 ₽ dan",
+    "price": "14,5 mln soʻm dan",
     "priceNote": "Qurilma 1 oyda oʻzini oqlaydi.",
     "train": "Uyda yoki shifokor nazoratida mashq qiling",
     "course": "1 seans = 20 daqiqa · kuniga 1–2 seans · kursga 10–20 seans · 1–3 oy tanaffus",
@@ -68,9 +68,41 @@
   "devices": {
     "base": "NeyroPort",
     "baseDesc": "Foiz ekranisiz",
+    "basePrice": "14,5 mln soʻm",
     "plus": "NeyroPort Plus",
     "plusDesc": "Foiz ekrani bilan",
+    "plusPrice": "16,5 mln soʻm",
     "more": "Qurilma haqida batafsil"
+  },
+  "benefits": {
+    "eyebrow": "natijalar va afzalliklar",
+    "title": "Uy sharoitida 2 haftada sezilarli natija",
+    "effectsEyebrow": "qoʻllash effektlari",
+    "effectsTitle": "Muntazam qoʻllash nima beradi",
+    "effects": [
+      { "lead": "Nutqni ishga tushiradi", "rest": " — ZRR, alaliya, afaziya va ONRda" },
+      { "lead": "Duduqlanishni kamaytiradi", "rest": ", nutq surʼati va ritmini meʼyorga keltiradi" },
+      { "lead": "Spastiklikni pasaytiradi", "rest": " va BTsP (DTP) da muvozanatni yaxshilaydi" },
+      { "lead": "Tinchlantiruvchi taʼsir", "rest": " — SDVG, giperfaollik va autizmda" },
+      { "lead": "Uyquni izga soladi", "rest": " — 2–5 seansda" },
+      { "lead": "Chaynash va yutinishni", "rest": " qayta tiklaydi" },
+      { "lead": "Koordinatsiya, xotira", "rest": " va diqqatni yaxshilaydi" }
+    ],
+    "highlights": [
+      { "value": "2–5 seans", "label": "uyquni tiklash uchun" },
+      { "value": "2 hafta", "label": "ilk natijalargacha" },
+      { "value": "70 g", "label": "uyda qulay ixcham qurilma" }
+    ],
+    "whyEyebrow": "ota-onalar tanlovi",
+    "whyTitle": "Nega ota-onalar aynan Stimpmagni tanlaydi:",
+    "reasons": [
+      { "lead": "Uyda ishlaydi", "rest": " — hech qayerga borish shart emas" },
+      { "lead": "Ixcham (70 g)", "rest": ", bola oʻzi bemalol ushlab tura oladi" },
+      { "lead": "Xavfsiz", "rest": " — past kuchlanishli impulslar, noinvaziv usul" },
+      { "lead": "Sozlanadigan quvvat", "rest": " — 1 dan qulay darajagacha" },
+      { "lead": "Natijalar 2 haftadayoq", "rest": " muntazam qoʻllashda seziladi" },
+      { "lead": "Oʻzini oqlaydi", "rest": " — reabilitatsiya markazidagi 1 kurs narxidayoq" }
+    ]
   },
   "reviews": {
     "title": "Bizga ishonishadi",
@@ -100,6 +132,7 @@
     "allContacts": "Barchasini koʻrish"
   },
   "footer": {
+    "dealer": "Oʻzbekistondagi rasmiy diler",
     "company": "«Kelajak tibbiy texnologiyalari» MChJ — Oʻzbekistondagi vakolatxona",
     "privacy": "Maxfiylik siyosati",
     "terms": "Foydalanuvchi shartnomasi",

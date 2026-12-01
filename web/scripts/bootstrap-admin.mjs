@@ -22,11 +22,13 @@ async function main() {
   console.log(`Admin ready: ${admin.email} (${admin.id})`);
 
   const settings = await prisma.siteSettings.findUnique({ where: { id: "default" } });
+  const defaultPhones = ["+998 90 952 29 99", "+998 90 914 34 42"];
+  const defaultPriceFrom = "14500000";
   if (!settings) {
     await prisma.siteSettings.create({
       data: {
         id: "default",
-        phones: ["+998 71 200 00 00", "+998 90 000 00 00"],
+        phones: defaultPhones,
         email: "office@neyroport.uz",
         addressRu: "г. Ташкент — адрес уточняется у менеджера",
         addressUz: "Toshkent sh. — manzil menejerdan aniqlanadi",
@@ -34,10 +36,26 @@ async function main() {
         max: "https://max.ru/u/f9LHodD0cOJyqdX6q61gzwFpXqRI-FRHv9XQ7qaR4pCbtw2SecrWB0Ja7Pg",
         vk: "https://vk.com/neyroport",
         youtube: "https://www.youtube.com/channel/UC4FEf5GFR-yHWuHOr5FGR3Q",
-        priceFrom: "69900",
+        priceFrom: defaultPriceFrom,
       },
     });
     console.log("Default SiteSettings created");
+  } else {
+    const legacyPhones = new Set(["+998 71 200 00 00", "+998 90 000 00 00"]);
+    const needsPhoneUpdate =
+      settings.phones.length > 0 &&
+      settings.phones.every((p) => legacyPhones.has(p.trim()));
+    const needsPriceUpdate = settings.priceFrom === "69900";
+    if (needsPhoneUpdate || needsPriceUpdate) {
+      await prisma.siteSettings.update({
+        where: { id: "default" },
+        data: {
+          ...(needsPhoneUpdate ? { phones: defaultPhones } : {}),
+          ...(needsPriceUpdate ? { priceFrom: defaultPriceFrom } : {}),
+        },
+      });
+      console.log("Placeholder SiteSettings updated to UZ phones/price");
+    }
   }
 }
 

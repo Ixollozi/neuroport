@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import { useLead } from "@/components/LeadModal";
+import { useSiteSettings } from "@/components/SiteSettingsProvider";
 
 type OriginNode = {
   x: number;
@@ -97,10 +98,17 @@ function scalePx(value: string, z: number) {
   });
 }
 
-function mapHref(href: string, locale: string) {
+function mapHref(href: string, locale: string, phones: string[]) {
   if (!href) return "";
   if (href.startsWith("#")) return href;
-  if (/^(tel:|mailto:)/.test(href)) return href;
+  if (/^tel:/i.test(href)) {
+    const raw = href.slice(4).trim();
+    if (/^(\+?7|8)/.test(raw) && phones[0]) {
+      return `tel:${phones[0].replace(/[^\d+]/g, "")}`;
+    }
+    return href;
+  }
+  if (/^mailto:/i.test(href)) return href;
   if (/popup/i.test(href)) return "#lead";
   let path = href;
   if (/^https?:/.test(href)) {
@@ -120,13 +128,40 @@ function mapHref(href: string, locale: string) {
   return href;
 }
 
-function rewriteHtml(html: string, locale: string) {
-  const clean = html
+function formatPhonesHtml(phones: string[]) {
+  return phones
+    .map((p) => `<a href="tel:${p.replace(/[^\d+]/g, "")}">${p}</a>`)
+    .join("<br>");
+}
+
+function rewriteHtml(html: string, locale: string, phones: string[]) {
+  let clean = html
     .replace(/<style[\s\S]*?<\/style>/gi, "")
     .replace(/<script[\s\S]*?<\/script>/gi, "")
     .replace(/rgb\(\s*255\s*,\s*133\s*,\s*98\s*\)/gi, "#212429")
     .replace(/#ff8562/gi, "#212429");
-  return clean.replace(/href="([^"]*)"/g, (_, href) => `href="${mapHref(href, locale)}"`);
+
+  if (phones.length) {
+    const phonesHtml = formatPhonesHtml(phones);
+    clean = clean.replace(
+      /(?:\+7|8)[\s\u00a0-]*\(?(?:800|931)\)?[\s\u00a0-]*\d{3}[\s\u00a0-]*\d{2}[\s\u00a0-]*\d{2}/g,
+      phonesHtml,
+    );
+  }
+
+  // Localize embedded Tilda Russian phone masks (+7) to Uzbekistan (+998)
+  if (clean.includes("t-input-phonemask")) {
+    clean = clean
+      .replace(/data-phonemask-flag="ru"/g, 'data-phonemask-flag="uz"')
+      .replace(/data-phonemask-iso="ru"/g, 'data-phonemask-iso="uz"')
+      .replace(/data-phonemask-code="\+7"/g, 'data-phonemask-code="+998"')
+      .replace(/data-phonemask-mask="\+7\(000\) 000-00-00"/g, 'data-phonemask-mask="+998(00) 000-00-00"')
+      .replace(/data-phonemask-without-code="\(000\) 000-00-00"/g, 'data-phonemask-without-code="(00) 000-00-00"')
+      .replace(/placeholder="\(000\) 000-00-00"/g, 'placeholder="(00) 000-00-00"')
+      .replace(/(class="t-input-phonemask__select-code"[^>]*>)\+7(<\/span>)/g, "$1+998$2");
+  }
+
+  return clean.replace(/href="([^"]*)"/g, (_, href) => `href="${mapHref(href, locale, phones)}"`);
 }
 
 function ink(color: string, bg: string) {
@@ -145,18 +180,20 @@ function plain(html: string) {
 function NodeView({
   node,
   locale,
+  phones,
   onLead,
   tab,
   onTab,
 }: {
   node: OriginNode;
   locale: string;
+  phones: string[];
   onLead: () => void;
   tab: string;
   onTab: (id: string) => void;
 }) {
   const z = node.zoom || 1;
-  const href = mapHref(node.href, locale);
+  const href = mapHref(node.href, locale, phones);
   const lead = href === "#lead";
   const style: React.CSSProperties = {
     position: "absolute",
@@ -201,7 +238,7 @@ function NodeView({
     style.backgroundColor = tab === tabId ? "rgb(190, 191, 179)" : "rgb(246, 246, 245)";
     style.cursor = "pointer";
   }
-  const innerHtml = node.html ? rewriteHtml(node.html, locale) : "";
+  const innerHtml = node.html ? rewriteHtml(node.html, locale, phones) : "";
   const nestedLink = /<a\b/i.test(innerHtml);
   const inner = (
     <>
@@ -324,6 +361,7 @@ function Layout({
   layout,
   mode,
   locale,
+  phones,
   onLead,
   tab,
   onTab,
@@ -331,10 +369,16 @@ function Layout({
   layout: OriginLayouts["d"];
   mode: "d" | "m";
   locale: string;
+  phones: string[];
   onLead: () => void;
   tab: string;
   onTab: (id: string) => void;
 }) {
+  const devicePrices: Record<string, string> =
+    locale === "uz"
+      ? { "НейроПорт": "14,5 mln soʻm", "НейроПорт Плюс": "16,5 mln soʻm" }
+      : { "НейроПорт": "14,5 млн сум", "НейроПорт Плюс": "16,5 млн сум" };
+
   return (
     <div
       className={`np-origin np-origin--${mode}`}
@@ -342,9 +386,41 @@ function Layout({
     >
       {layout.secs.map((sec, i) => {
         const hidden = !!sec.tab && sec.tab !== tab;
+        const isDeviceShowcase = sec.nodes.some(
+          (n) => n.href === "#popup:infoblock1" || n.href === "#popup:infoblock",
+        );
         const nodes = sec.nodes.map((node, j) => (
-          <NodeView key={j} node={node} locale={locale} onLead={onLead} tab={tab} onTab={onTab} />
+          <NodeView key={j} node={node} locale={locale} phones={phones} onLead={onLead} tab={tab} onTab={onTab} />
         ));
+        const priceBadges = isDeviceShowcase
+          ? sec.nodes
+              .map((node, j) => {
+                const label = plain(node.html || "");
+                const price = devicePrices[label];
+                if (!price) return null;
+                return (
+                  <div
+                    key={`price-${j}`}
+                    className="np-origin__el np-origin__device-price"
+                    style={{
+                      position: "absolute",
+                      left: node.x,
+                      top: node.y + (mode === "d" ? 52 : 46),
+                      zIndex: 25,
+                      fontSize: mode === "d" ? "16px" : "15px",
+                      fontWeight: 500,
+                      lineHeight: "20px",
+                      color: "#212429",
+                      pointerEvents: "none",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {price}
+                  </div>
+                );
+              })
+              .filter(Boolean)
+          : null;
         const wide = sec.scrollW || Math.max(sec.w, ...sec.nodes.map((n) => n.x + n.w));
         return (
           <section
@@ -365,7 +441,10 @@ function Layout({
                 {nodes}
               </DragTrack>
             ) : (
-              nodes
+              <>
+                {nodes}
+                {priceBadges}
+              </>
             )}
           </section>
         );
@@ -377,6 +456,7 @@ function Layout({
 export function OriginPage({ data, bare = false }: { data: OriginLayouts; bare?: boolean }) {
   const locale = useLocale();
   const { openLead } = useLead();
+  const { phones } = useSiteSettings();
   const mobile = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState("1");
 
@@ -406,10 +486,10 @@ export function OriginPage({ data, bare = false }: { data: OriginLayouts; bare?:
 
   return (
     <>
-      <Layout layout={data.d} mode="d" locale={locale} onLead={openLead} tab={tab} onTab={setTab} />
+      <Layout layout={data.d} mode="d" locale={locale} phones={phones} onLead={openLead} tab={tab} onTab={setTab} />
       <div className="np-origin-mobile">
         <div ref={mobile}>
-          <Layout layout={data.m} mode="m" locale={locale} onLead={openLead} tab={tab} onTab={setTab} />
+          <Layout layout={data.m} mode="m" locale={locale} phones={phones} onLead={openLead} tab={tab} onTab={setTab} />
         </div>
       </div>
     </>

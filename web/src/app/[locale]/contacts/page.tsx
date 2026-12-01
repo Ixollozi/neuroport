@@ -1,6 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
-import { OriginPage } from "@/components/OriginPage";
-import { loadOrigin } from "@/content/origin/load";
+import { ContactsPageContent } from "@/components/pages/ContactsPageContent";
 
 export default async function ContactsPage({
   params,
@@ -9,5 +8,5 @@ export default async function ContactsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <OriginPage data={loadOrigin("contacts")} />;
+  return <ContactsPageContent />;
 }

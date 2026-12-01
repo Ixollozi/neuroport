@@ -243,7 +243,7 @@ export default function AdminSettingsPage() {
           <div className="np-admin__form">
             <AdminField
               label="Цена «от»"
-              hint="Только число. На сайте станет «от 69 900 ₽» / аналог на UZ"
+              hint="Только число в сумах. Например, 14500000 → «от 14,5 млн сум» / «14,5 mln soʻm dan»"
             >
               <input
                 value={form.priceFrom}

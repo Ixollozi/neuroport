@@ -1,6 +1,22 @@
 "use client";
 
 import { useState } from "react";
+import {
+  Activity,
+  ArrowUpRight,
+  AudioLines,
+  Brain,
+  Clock,
+  Feather,
+  HeartPulse,
+  Home,
+  MessageSquareText,
+  Moon,
+  ShieldCheck,
+  SlidersHorizontal,
+  Wallet,
+  Wind,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useLang } from "@/components/LangProvider";
 import { Link } from "@/i18n/navigation";
@@ -11,9 +27,15 @@ import { diseases } from "@/content/site";
 
 function formatPriceFrom(raw: string, locale: string) {
   const digits = raw.replace(/[^\d]/g, "");
+  const num = Number(digits);
+  if (Number.isFinite(num) && num >= 1_000_000 && num % 100_000 === 0) {
+    const mln = (num / 1_000_000).toFixed(num % 1_000_000 === 0 ? 0 : 1).replace(".", ",");
+    if (locale === "uz") return `${mln} mln soʻm dan`;
+    return `от ${mln} млн сум`;
+  }
   const spaced = (digits || raw).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-  if (locale === "uz") return `${spaced} so'm dan`;
-  return `от ${spaced} ₽`;
+  if (locale === "uz") return `${spaced} soʻm dan`;
+  return `от ${spaced} сум`;
 }
 
 export function RehabBlock() {
@@ -142,6 +164,132 @@ export function RestoreBlock() {
   );
 }
 
+type BenefitItem = {
+  lead: string;
+  rest: string;
+};
+
+type BenefitHighlight = {
+  value: string;
+  label: string;
+};
+
+const EFFECT_ICONS = [
+  MessageSquareText,
+  AudioLines,
+  Activity,
+  Wind,
+  Moon,
+  HeartPulse,
+  Brain,
+];
+
+const REASON_ICONS = [
+  Home,
+  Feather,
+  ShieldCheck,
+  SlidersHorizontal,
+  Clock,
+  Wallet,
+];
+
+export function ParentsBenefitsBlock() {
+  const t = useTranslations("benefits");
+  const tCta = useTranslations("cta");
+  const { openLead } = useLead();
+  const effects = t.raw("effects") as BenefitItem[];
+  const highlights = t.raw("highlights") as BenefitHighlight[];
+  const reasons = t.raw("reasons") as BenefitItem[];
+
+  return (
+    <section className="np-block np-block--white np-block--benefits" aria-label={t("title")}>
+      <div className="np-block__inner np-benefits">
+        <div className="np-benefits__head">
+          <p className="np-kicker">{t("eyebrow")}</p>
+          <h2 className="np-h2">{t("title")}</h2>
+        </div>
+        <div className="np-benefits__grid">
+          <article className="np-benefits__card np-benefits__card--effects">
+            <div className="np-benefits__card-head">
+              <span className="np-benefits__eyebrow np-benefits__eyebrow--light">
+                {t("effectsEyebrow")}
+              </span>
+              <h3 className="np-benefits__title np-benefits__title--light">
+                {t("effectsTitle")}
+              </h3>
+            </div>
+            <ul className="np-benefits__bento">
+              {effects.map((item, idx) => {
+                const Icon = EFFECT_ICONS[idx % EFFECT_ICONS.length];
+                const isWide = idx === effects.length - 1;
+                return (
+                  <li
+                    key={item.lead}
+                    className={
+                      isWide
+                        ? "np-benefits__tile np-benefits__tile--wide"
+                        : "np-benefits__tile"
+                    }
+                  >
+                    <span className="np-benefits__icon np-benefits__icon--light" aria-hidden>
+                      <Icon size={16} strokeWidth={1.85} />
+                    </span>
+                    <p className="np-benefits__copy np-benefits__copy--light">
+                      <strong>{item.lead}</strong>
+                      <span>{item.rest}</span>
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="np-benefits__facts" aria-label={t("effectsEyebrow")}>
+              {highlights.map((h) => (
+                <div key={h.value} className="np-benefits__fact">
+                  <span className="np-benefits__fact-val">{h.value}</span>
+                  <span className="np-benefits__fact-lbl">{h.label}</span>
+                </div>
+              ))}
+            </div>
+          </article>
+
+          <article className="np-benefits__card np-benefits__card--reasons">
+            <div className="np-benefits__card-head">
+              <span className="np-benefits__eyebrow np-benefits__eyebrow--dark">
+                {t("whyEyebrow")}
+              </span>
+              <h3 className="np-benefits__title np-benefits__title--dark">
+                {t("whyTitle")}
+              </h3>
+            </div>
+            <ul className="np-benefits__reasons">
+              {reasons.map((item, idx) => {
+                const Icon = REASON_ICONS[idx % REASON_ICONS.length];
+                return (
+                  <li key={item.lead} className="np-benefits__reason">
+                    <span className="np-benefits__icon np-benefits__icon--dark" aria-hidden>
+                      <Icon size={17} strokeWidth={1.8} />
+                    </span>
+                    <p className="np-benefits__copy np-benefits__copy--dark">
+                      <strong>{item.lead}</strong>
+                      <span>{item.rest}</span>
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="np-benefits__footer">
+              <button type="button" className="np-pill np-benefits__cta" onClick={openLead}>
+                <span>{tCta("ask")}</span>
+                <ArrowUpRight size={16} strokeWidth={2} aria-hidden />
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function DevicesBlock() {
   const t = useTranslations("devices");
   const { openLead } = useLead();
@@ -150,15 +298,21 @@ export function DevicesBlock() {
     <section className="np-block" aria-label={t("plus")}>
       <div className="np-block__inner np-devices">
         <button type="button" className="np-device np-device--plus" onClick={openLead}>
-          <p className="np-kicker">{t("plus")}</p>
-          <h2 className="np-h2">{t("plusDesc")}</h2>
+          <div className="np-device__head">
+            <p className="np-kicker">{t("plus")}</p>
+            <h2 className="np-h2">{t("plusDesc")}</h2>
+            <span className="np-device__price">{t("plusPrice")}</span>
+          </div>
           <span className="np-device__more">{t("more")} →</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/media/device-plus.png" alt="" />
         </button>
         <button type="button" className="np-device np-device--base" onClick={openLead}>
-          <p className="np-kicker">{t("base")}</p>
-          <h2 className="np-h2">{t("baseDesc")}</h2>
+          <div className="np-device__head">
+            <p className="np-kicker">{t("base")}</p>
+            <h2 className="np-h2">{t("baseDesc")}</h2>
+            <span className="np-device__price">{t("basePrice")}</span>
+          </div>
           <span className="np-device__more">{t("more")} →</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/media/device-base.png" alt="" />

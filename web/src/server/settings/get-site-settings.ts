@@ -26,12 +26,30 @@ function fromFallback(): SiteSettingsView {
   };
 }
 
+const LEGACY_PLACEHOLDER_PHONES = new Set([
+  "+998 71 200 00 00",
+  "+998 90 000 00 00",
+]);
+
+function resolvePhones(rowPhones: string[]): string[] {
+  if (!rowPhones.length) return [...fallback.phones];
+  const allLegacyPlaceholders = rowPhones.every((p) =>
+    LEGACY_PLACEHOLDER_PHONES.has(p.trim()),
+  );
+  return allLegacyPlaceholders ? [...fallback.phones] : rowPhones;
+}
+
+function resolvePriceFrom(raw: string | null | undefined): string {
+  if (!raw || raw.trim() === "69900") return fallback.priceFrom;
+  return raw;
+}
+
 export async function getSiteSettings(): Promise<SiteSettingsView> {
   try {
     const row = await prisma.siteSettings.findUnique({ where: { id: "default" } });
     if (!row) return fromFallback();
     return {
-      phones: row.phones.length ? row.phones : [...fallback.phones],
+      phones: resolvePhones(row.phones),
       email: row.email || fallback.email,
       address: {
         ru: row.addressRu || fallback.address.ru,
@@ -43,7 +61,7 @@ export async function getSiteSettings(): Promise<SiteSettingsView> {
         vk: row.vk || fallback.social.vk,
         youtube: row.youtube || fallback.social.youtube,
       },
-      priceFrom: row.priceFrom || fallback.priceFrom,
+      priceFrom: resolvePriceFrom(row.priceFrom),
       source: "db",
     };
   } catch {

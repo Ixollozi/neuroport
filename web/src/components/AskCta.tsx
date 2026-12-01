@@ -12,10 +12,15 @@ export function AskCta() {
   return (
     <aside className="ask-panel">
       <h2 className="text-xl font-medium">{t("cta.ask")}</h2>
-      <p className="mt-3 text-sm" style={{ color: "rgba(255,255,255,0.65)" }}>
-        {site.phones[0]}
-        <br />
-        {site.email}
+      <p className="mt-3 flex flex-col gap-1 text-sm" style={{ color: "rgba(255,255,255,0.72)" }}>
+        {site.phones.map((phone) => (
+          <a key={phone} href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="hover:underline">
+            {phone}
+          </a>
+        ))}
+        <a href={`mailto:${site.email}`} className="hover:underline">
+          {site.email}
+        </a>
       </p>
       <button type="button" className="btn-accent mt-6 w-full" onClick={openLead}>
         {t("nav.ask")}

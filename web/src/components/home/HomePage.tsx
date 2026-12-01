@@ -5,6 +5,7 @@ import { EffectsStack } from "@/components/home/EffectsStack";
 import {
   BentoBlock,
   DevicesBlock,
+  ParentsBenefitsBlock,
   PlacesBlock,
   RehabBlock,
   RestoreBlock,
@@ -20,6 +21,7 @@ export function HomePage() {
       <BentoBlock />
       <EffectsStack />
       <RestoreBlock />
+      <ParentsBenefitsBlock />
       <div className="np-slope">
         <DevicesBlock />
         <ReviewsBlock />

@@ -20,7 +20,7 @@ export async function ContactsPageContent() {
             <ul className="space-y-3 text-base">
               {site.phones.map((phone) => (
                 <li key={phone}>
-                  <a href={`tel:${phone.replace(/\s/g, "")}`} className="hover:text-[var(--accent)]">
+                  <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="hover:text-[var(--accent)]">
                     {phone}
                   </a>
                 </li>

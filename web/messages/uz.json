@@ -14,6 +14,7 @@
     "about": "Kompaniya",
     "rent": "Ijara",
     "news": "Yangiliklar",
+    "newsFull": "Yangiliklar va maqolalar",
     "places": "Qayerda ishlatiladi",
     "contacts": "Aloqa"
   },
@@ -39,9 +40,9 @@
     "train": "Uyda yoki shifokor nazoratida mashq qiling",
     "course": "1 seans = 20 daqiqa · kuniga 1–2 seans · kursga 10–20 seans · 1–3 oy tanaffus",
     "courseBadge": "kurs 20 kungacha",
-    "approved": "NeyroPort klinik sinovlardan oʻtgan va qoʻllashga tavsiya etilgan.",
+    "approved": "NeyroPort klinik sinovlardan oʻtgan va Oʻzbekiston Respublikasida roʻyxatdan oʻtkazilgan (RG № TT/X 08991/11/25).",
     "cert": "Roʻyxatdan oʻtish guvohnomasi",
-    "certNo": "№ РЗН 2020/12347"
+    "certNo": "№ TT/X 08991/11/25"
   },
   "effects": {
     "title": "Qoʻllash effektlari",
@@ -67,10 +68,10 @@
   },
   "devices": {
     "base": "NeyroPort",
-    "baseDesc": "Foiz ekranisiz",
+    "baseDesc": "Ekransiz model",
     "basePrice": "14,5 mln soʻm",
     "plus": "NeyroPort Plus",
-    "plusDesc": "Foiz ekrani bilan",
+    "plusDesc": "Ekranli model (quvvat koʻrsatkichi bilan)",
     "plusPrice": "16,5 mln soʻm",
     "more": "Qurilma haqida batafsil"
   },
@@ -82,7 +83,7 @@
     "effects": [
       { "lead": "Nutqni ishga tushiradi", "rest": " — ZRR, alaliya, afaziya va ONRda" },
       { "lead": "Duduqlanishni kamaytiradi", "rest": ", nutq surʼati va ritmini meʼyorga keltiradi" },
-      { "lead": "Spastiklikni pasaytiradi", "rest": " va BTsP (DTP) da muvozanatni yaxshilaydi" },
+      { "lead": "Spastiklikni pasaytiradi", "rest": " va BTsPda muvozanatni yaxshilaydi" },
       { "lead": "Tinchlantiruvchi taʼsir", "rest": " — SDVG, giperfaollik va autizmda" },
       { "lead": "Uyquni izga soladi", "rest": " — 2–5 seansda" },
       { "lead": "Chaynash va yutinishni", "rest": " qayta tiklaydi" },
@@ -94,7 +95,7 @@
       { "value": "70 g", "label": "uyda qulay ixcham qurilma" }
     ],
     "whyEyebrow": "ota-onalar tanlovi",
-    "whyTitle": "Nega ota-onalar aynan Stimpmagni tanlaydi:",
+    "whyTitle": "Nega ota-onalar aynan NeyroPortni tanlaydi:",
     "reasons": [
       { "lead": "Uyda ishlaydi", "rest": " — hech qayerga borish shart emas" },
       { "lead": "Ixcham (70 g)", "rest": ", bola oʻzi bemalol ushlab tura oladi" },
@@ -128,15 +129,29 @@
   "cta": {
     "ask": "Mutaxassisga savol berish",
     "tg": "Telegram orqali bogʻlanish",
-    "max": "Max orqali bogʻlanish",
     "allContacts": "Barchasini koʻrish"
   },
   "footer": {
     "dealer": "Oʻzbekistondagi rasmiy diler",
-    "company": "«Kelajak tibbiy texnologiyalari» MChJ — Oʻzbekistondagi vakolatxona",
+    "company": "Oʻzbekistondagi NeyroPort rasmiy dileri · Toshkent",
     "privacy": "Maxfiylik siyosati",
     "terms": "Foydalanuvchi shartnomasi",
     "requisites": "Rekvizitlar"
+  },
+  "institutions": {
+    "eyebrow": "Toshkent va Oʻzbekiston",
+    "subtitle": "Oʻzbekistonda mutaxassis tanlash, birlamchi maslahat olish hamda «NeyroPort» qurilmasi bilan uy yoki klinika sharoitida reabilitatsiyani tashkil etishda yordam beramiz.",
+    "uzBadge": "Oʻzbekistondagi rasmiy diler",
+    "uzTitle": "Toshkent va Oʻzbekiston hududlarida mutaxassis tanlash va maslahat",
+    "uzBody": "Biz Toshkent shahri va butun Oʻzbekiston Respublikasi boʻylab bemorlar, ota-onalar hamda mutaxassislarni qoʻllab-quvvatlaymiz: TLNS metodikasini tushuntiramiz, qurilma toʻplamini tanlashda yordam beramiz va reabilitatsiya kursini tashkil etish boʻyicha maslahat beramiz.",
+    "uzPoints": [
+      "Koʻrsatmalar va TLNS usulini qoʻllash boʻyicha birlamchi maslahat",
+      "Toʻplam tanlash hamda Toshkent va Oʻzbekiston hududlari boʻylab yetkazib berish",
+      "Mutaxassis topishda yordam va uslubiy qoʻllab-quvvatlash"
+    ],
+    "rfEyebrow": "Ishlab chiqaruvchi tajribasi",
+    "rfTitle": "Ishlab chiqaruvchining klinik bazasi (RF ilmiy va reabilitatsiya markazlari)",
+    "rfNote": "«NeyroPort» qurilmasi «Kelajak tibbiy texnologiyalari» MChJ (Sankt-Peterburg) tomonidan ishlab chiqilgan boʻlib, Rossiyaning ilmiy-klinik va reabilitatsiya markazlarida qoʻllaniladi. Quyida ishlab chiqaruvchining klinik bazasiga kiruvchi muassasalar keltirilgan."
   },
   "lead": {
     "title": "Mutaxassisga savol berish",
@@ -148,16 +163,16 @@
     "submit": "Yuborish",
     "close": "Yopish",
     "success": "Rahmat! Tez orada bogʻlanamiz.",
-    "error": "Yuborilmadi. Qayta urinib koʻring yoki Telegramga yozing."
+    "error": "Yuborilmadi. Qayta urinib koʻring yoki Telegramga yozing.",
+    "phoneError": "Telefon raqamini toʻliq kiriting: +998 (XX) XXX-XX-XX.",
+    "rateLimit": "Soʻrovlar juda koʻp. Keyinroq urinib koʻring yoki bizga qoʻngʻiroq qiling."
   },
   "contacts": {
     "subtitle": "Menejer bilan telefon, email yoki ariza orqali bogʻlaning."
   },
   "legal": {
     "privacyIntro": "Ushbu siyosat saytdan foydalanish va arizalar yuborishda shaxsiy maʼlumotlarni qayta ishlash tartibini tavsiflaydi.",
-    "termsIntro": "Saytdan foydalanish orqali foydalanuvchi shartnomasi shartlariga rozilik bildirasiz.",
-    "privacyPlaceholder": "Maxfiylik siyosatining toʻliq matni keyingi bosqichda asl saytdan koʻchiriladi.",
-    "termsPlaceholder": "Foydalanuvchi shartnomasining toʻliq matni keyingi bosqichda asl saytdan koʻchiriladi."
+    "termsIntro": "Saytdan foydalanish orqali foydalanuvchi shartnomasi shartlariga rozilik bildirasiz."
   },
   "common": {
     "close": "Yopish",

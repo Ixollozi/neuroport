@@ -3,17 +3,24 @@ export const site = {
   phones: ["+998 90 952 29 99", "+998 90 914 34 42"],
   email: "office@neyroport.uz",
   address: {
-    ru: "г. Ташкент — адрес уточняется у менеджера",
-    uz: "Toshkent sh. — manzil menejerdan aniqlanadi",
+    ru: "г. Ташкент, Узбекистан",
+    uz: "Toshkent sh., Oʻzbekiston",
   },
   social: {
-    telegram: "https://t.me/neyroport",
-    max: "https://max.ru/u/f9LHodD0cOJyqdX6q61gzwFpXqRI-FRHv9XQ7qaR4pCbtw2SecrWB0Ja7Pg",
-    vk: "https://vk.com/neyroport",
+    telegram: "https://t.me/+998909522999",
+    max: "",
+    vk: "",
+    instagram: "" as string,
     youtube: "https://www.youtube.com/channel/UC4FEf5GFR-yHWuHOr5FGR3Q",
   },
   priceFrom: "14500000",
 } as const;
+
+export const SITE_URL = "https://neyroport.uz";
+
+export const CERT_UZ_URL = "/docs/ru-uz-08991-11-25.pdf";
+// Локальная копия недоступна: публичная ссылка Яндекс.Диска отвечает 404, скан нужно получить у владельца.
+export const CERT_RZN_URL = "https://disk.yandex.ru/i/Q7I456zHzlPN4Q";
 
 export type DiseaseSlug =
   | "insult"
@@ -67,7 +74,7 @@ export const diseases: {
       short: "Двигательная активность, речь и навыки самообслуживания у детей и взрослых.",
     },
     uz: {
-      title: "DSS",
+      title: "BTsP",
       short: "Bolalar va kattalarda harakat, nutq va oʻz-oʻziga xizmat koʻnikmalari.",
     },
     tone: "#EAF8F0",
@@ -119,7 +126,7 @@ export const diseases: {
       short: "Внимание, самоконтроль и учебная/бытовая продуктивность.",
     },
     uz: {
-      title: "DIQB",
+      title: "SDVG",
       short: "Diqqat, oʻzini nazorat qilish va oʻquv/uy samaradorligi.",
     },
     tone: "#E8FBFF",
@@ -226,10 +233,16 @@ export const clientReviews = [
   },
 ];
 
+/** Fallback-список — клиническая база производителя в РФ, не клиники Узбекистана. */
+export const INSTITUTIONS_NOTE = {
+  ru: "Клиническая база производителя в РФ (не клиники Узбекистана)",
+  uz: "Ishlab chiqaruvchining RFdagi klinik bazasi (Oʻzbekiston klinikalari emas)",
+} as const;
+
 export const institutions = [
   {
     slug: "rauchfus",
-    city: { ru: "Санкт-Петербург", uz: "Sankt-Peterburg" },
+    city: { ru: "Санкт-Петербург, РФ", uz: "Sankt-Peterburg, RF" },
     name: {
       ru: "Детская городская больница № 19 им. К.А. Раухфуса",
       uz: "K.A. Rauxfus nomidagi 19-son bolalar shahar kasalxonasi",
@@ -237,7 +250,7 @@ export const institutions = [
   },
   {
     slug: "fcbn",
-    city: { ru: "Москва", uz: "Moskva" },
+    city: { ru: "Москва, РФ", uz: "Moskva, RF" },
     name: {
       ru: "Федеральный центр мозга и нейротехнологий",
       uz: "Federal miya va neyrotexnologiyalar markazi",
@@ -245,7 +258,7 @@ export const institutions = [
   },
   {
     slug: "vma",
-    city: { ru: "Санкт-Петербург", uz: "Sankt-Peterburg" },
+    city: { ru: "Санкт-Петербург, РФ", uz: "Sankt-Peterburg, RF" },
     name: {
       ru: "Военно-медицинская Академия имени С. М. Кирова",
       uz: "S.M. Kirov nomidagi Harbiy-tibbiy akademiya",
@@ -253,7 +266,7 @@ export const institutions = [
   },
   {
     slug: "niior",
-    city: { ru: "Москва", uz: "Moskva" },
+    city: { ru: "Москва, РФ", uz: "Moskva, RF" },
     name: {
       ru: "НИИ общей реаниматологии имени В.А. Неговского",
       uz: "V.A. Negovskiy nomidagi umumiy reanimatologiya IlMI",
@@ -261,7 +274,7 @@ export const institutions = [
   },
   {
     slug: "burdenko",
-    city: { ru: "Москва", uz: "Moskva" },
+    city: { ru: "Москва, РФ", uz: "Moskva, RF" },
     name: {
       ru: "ГВКГ имени академика Н.Н. Бурденко",
       uz: "N.N. Burdenko nomidagi Bosh harbiy klinik gospital",

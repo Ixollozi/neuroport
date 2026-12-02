@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/server/db";
 import { requireAdmin } from "@/server/auth/require-admin";
 import { writeAudit } from "@/server/audit/log";
+import { revalidatePublicContent } from "@/server/db/resilient-cache";
 
 const schema = z.object({
   kind: z.nativeEnum(ReviewKind),
@@ -46,5 +47,6 @@ export async function POST(req: Request) {
     entityId: item.id,
     adminId: auth.adminId,
   });
+  revalidatePublicContent();
   return NextResponse.json({ ok: true, item });
 }

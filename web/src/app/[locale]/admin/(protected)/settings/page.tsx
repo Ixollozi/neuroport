@@ -129,7 +129,9 @@ export default function AdminSettingsPage() {
         body: JSON.stringify(payload),
       });
       if (!res.ok) {
-        setError("Не сохранилось — проверьте, что ссылки соцсетей полные (https://…)");
+        setError(
+          "Не сохранилось — проверьте, что заполненные ссылки соцсетей полные (https://…)",
+        );
         return;
       }
       setBaseline(snapshot(form));
@@ -140,9 +142,11 @@ export default function AdminSettingsPage() {
     }
   }
 
-  saveRef.current = () => {
-    void onSubmit();
-  };
+  useEffect(() => {
+    saveRef.current = () => {
+      void onSubmit();
+    };
+  });
 
   return (
     <div className={dirty ? "np-admin__has-sticky" : undefined}>
@@ -209,23 +213,27 @@ export default function AdminSettingsPage() {
                 value={form.telegram}
                 onChange={(e) => set("telegram", e.target.value)}
                 required
-                placeholder="https://t.me/…"
+                placeholder="https://t.me/+998901234567"
               />
             </AdminField>
-            <AdminField label="MAX">
+            <AdminField
+              label="MAX (устарело, РФ)"
+              hint="Российский мессенджер, для Узбекистана не используется. Оставьте пустым"
+            >
               <input
                 value={form.max}
                 onChange={(e) => set("max", e.target.value)}
-                required
-                placeholder="https://…"
+                placeholder="Не используется"
               />
             </AdminField>
-            <AdminField label="VK">
+            <AdminField
+              label="VK (устарело, РФ)"
+              hint="Российская соцсеть, для Узбекистана не используется. Оставьте пустым"
+            >
               <input
                 value={form.vk}
                 onChange={(e) => set("vk", e.target.value)}
-                required
-                placeholder="https://vk.com/…"
+                placeholder="Не используется"
               />
             </AdminField>
             <AdminField label="YouTube">

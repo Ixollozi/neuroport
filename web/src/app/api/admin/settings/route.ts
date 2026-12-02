@@ -7,24 +7,28 @@ import {
   getSiteSettings,
 } from "@/server/settings/get-site-settings";
 import { writeAudit } from "@/server/audit/log";
+import { revalidatePublicContent } from "@/server/db/resilient-cache";
+import { isSafeHttpUrl } from "@/server/security/request";
+
+const httpUrl = z.string().trim().max(500).refine(isSafeHttpUrl);
 
 const schema = z.object({
-  phones: z.array(z.string().min(3).max(40)).min(1).max(5),
-  email: z.string().email().max(200),
-  addressRu: z.string().min(1).max(500),
-  addressUz: z.string().min(1).max(500),
-  telegram: z.string().url().max(500),
-  max: z.string().url().max(500),
-  vk: z.string().url().max(500),
-  youtube: z.string().url().max(500),
-  priceFrom: z.string().min(1).max(40),
+  phones: z.array(z.string().trim().min(3).max(40).regex(/^[\d\s()+\-.]+$/)).min(1).max(5),
+  email: z.string().trim().email().max(200),
+  addressRu: z.string().trim().min(1).max(500),
+  addressUz: z.string().trim().min(1).max(500),
+  telegram: httpUrl,
+  max: httpUrl.or(z.literal("")),
+  vk: httpUrl.or(z.literal("")),
+  youtube: httpUrl,
+  priceFrom: z.string().trim().regex(/^\d{1,12}$/),
 });
 
 export async function GET(req: Request) {
   const auth = await requireAdmin(req);
   if (!auth.ok) return auth.response;
   await ensureDefaultSiteSettings();
-  const settings = await getSiteSettings();
+  const settings = await getSiteSettings({ fresh: true });
   return NextResponse.json({ ok: true, settings });
 }
 
@@ -59,6 +63,7 @@ export async function PUT(req: Request) {
     meta: { email: row.email, phones: row.phones },
   });
 
-  const settings = await getSiteSettings();
+  revalidatePublicContent();
+  const settings = await getSiteSettings({ fresh: true });
   return NextResponse.json({ ok: true, settings });
 }

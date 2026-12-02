@@ -1,6 +1,7 @@
 import { getIronSession } from "iron-session";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
+import { isSameOriginRequest } from "@/server/security/request";
 import {
   sessionOptions,
   type AdminSessionData,
@@ -24,14 +25,5 @@ export async function getAdminSessionFromRequest(req: NextRequest) {
 }
 
 export function assertSameOrigin(req: Request): boolean {
-  const origin = req.headers.get("origin");
-  if (!origin) return true;
-  const host = req.headers.get("host");
-  if (!host) return false;
-  try {
-    const url = new URL(origin);
-    return url.host === host;
-  } catch {
-    return false;
-  }
+  return isSameOriginRequest(req);
 }

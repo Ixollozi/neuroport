@@ -1,6 +1,27 @@
+import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
-import { OriginPage } from "@/components/OriginPage";
-import { loadOrigin } from "@/content/origin/load";
+import { LegalPageContent } from "@/components/pages/LegalPageContent";
+import { pageMetadata } from "@/lib/metadata";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return pageMetadata({
+    locale,
+    path: "/privacy",
+    title: {
+      ru: "Политика конфиденциальности",
+      uz: "Maxfiylik siyosati",
+    },
+    description: {
+      ru: "Порядок сбора, хранения и обработки персональных данных на сайте НейроПорт Узбекистан.",
+      uz: "NeyroPort Oʻzbekiston saytida shaxsiy maʼlumotlarni yigʻish, saqlash va qayta ishlash tartibi.",
+    },
+  });
+}
 
 export default async function PrivacyPage({
   params,
@@ -9,5 +30,5 @@ export default async function PrivacyPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <OriginPage data={loadOrigin("privacy")} />;
+  return <LegalPageContent kind="privacy" />;
 }

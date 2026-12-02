@@ -4,11 +4,23 @@ import { AskCta } from "@/components/AskCta";
 import { getSiteSettings } from "@/server/settings/get-site-settings";
 import type { Locale } from "@/i18n/routing";
 
+const UZ_TELEGRAM_URL = "https://t.me/+998909522999";
+
+function resolveTelegramUrl(raw: string | undefined): string {
+  const value = raw?.trim() || "";
+  if (!value || /t\.me\/neyroport\/?$/i.test(value)) {
+    return UZ_TELEGRAM_URL;
+  }
+  return value;
+}
+
 export async function ContactsPageContent() {
   const t = await getTranslations("nav");
   const tc = await getTranslations("contacts");
   const locale = (await getLocale()) as Locale;
   const site = await getSiteSettings();
+  const telegramUrl = resolveTelegramUrl(site.social.telegram);
+  const instagramUrl = site.social.instagram?.trim() || "";
 
   return (
     <>
@@ -32,12 +44,19 @@ export async function ContactsPageContent() {
               </li>
             </ul>
             <div className="flex flex-wrap gap-3 pt-2">
-              <a href={site.social.telegram} className="btn-ghost" target="_blank" rel="noreferrer">
+              <a href={telegramUrl} className="btn-ghost" target="_blank" rel="noreferrer">
                 Telegram
               </a>
-              <a href={site.social.youtube} className="btn-ghost" target="_blank" rel="noreferrer">
-                YouTube
-              </a>
+              {site.social.youtube ? (
+                <a href={site.social.youtube} className="btn-ghost" target="_blank" rel="noreferrer">
+                  YouTube
+                </a>
+              ) : null}
+              {instagramUrl ? (
+                <a href={instagramUrl} className="btn-ghost" target="_blank" rel="noreferrer">
+                  Instagram
+                </a>
+              ) : null}
             </div>
           </div>
           <AskCta />

@@ -4,6 +4,14 @@ import { FormEvent, useEffect, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { AdminField, AdminFlash } from "@/components/admin/AdminUi";
 
+function safeNext(raw: string | null, locale: string): string {
+  const fallback = `/${locale}/admin`;
+  if (!raw || !/^\/(?:ru|uz)\/admin(?:[/?#]|$)/.test(raw) || raw.includes("\\")) {
+    return fallback;
+  }
+  return raw;
+}
+
 export default function AdminLoginPage() {
   const router = useRouter();
   const params = useParams<{ locale: string }>();
@@ -13,9 +21,10 @@ export default function AdminLoginPage() {
 
   useEffect(() => {
     void (async () => {
-      const res = await fetch("/api/admin/me");
-      if (!res.ok) return;
-      router.replace(search.get("next") || `/${params.locale}/admin`);
+      const res = await fetch("/api/admin/me?probe=1");
+      const data = (await res.json().catch(() => null)) as { authenticated?: boolean } | null;
+      if (!res.ok || !data?.authenticated) return;
+      router.replace(safeNext(search.get("next"), params.locale));
     })();
   }, [params.locale, router, search]);
 
@@ -34,10 +43,15 @@ export default function AdminLoginPage() {
         }),
       });
       if (!res.ok) {
-        setError("Неверный email или пароль");
+        const data = (await res.json().catch(() => null)) as { message?: string } | null;
+        setError(
+          res.status === 429 || res.status === 503
+            ? data?.message || "Слишком много попыток. Попробуйте позже"
+            : "Неверный email или пароль",
+        );
         return;
       }
-      router.push(search.get("next") || `/${params.locale}/admin`);
+      router.push(safeNext(search.get("next"), params.locale));
       router.refresh();
     } catch {
       setError("Сервер недоступен. Попробуйте через минуту");
@@ -66,7 +80,7 @@ export default function AdminLoginPage() {
               required
               autoComplete="username"
               autoFocus
-              placeholder="you@neyroport.ru"
+              placeholder="office@neyroport.uz"
             />
           </AdminField>
           <AdminField label="Пароль">

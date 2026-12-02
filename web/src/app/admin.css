@@ -31,9 +31,10 @@
   -webkit-font-smoothing: antialiased;
 }
 
-.np-admin-body {
+.np-admin-body,
+body:has(.np-admin) {
   margin: 0;
-  background: var(--bg);
+  background: #fafafa;
 }
 
 .np-admin *,

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/server/db";
 import { requireAdmin } from "@/server/auth/require-admin";
 import { writeAudit } from "@/server/audit/log";
+import { revalidatePublicContent } from "@/server/db/resilient-cache";
 
 const schema = z.object({
   slug: z
@@ -40,6 +41,7 @@ export async function PATCH(
     entityId: id,
     adminId: auth.adminId,
   });
+  revalidatePublicContent();
   return NextResponse.json({ ok: true, item });
 }
 
@@ -57,5 +59,6 @@ export async function DELETE(
     entityId: id,
     adminId: auth.adminId,
   });
+  revalidatePublicContent();
   return NextResponse.json({ ok: true });
 }

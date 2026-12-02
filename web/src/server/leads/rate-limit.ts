@@ -1,24 +1,16 @@
-type Bucket = { count: number; resetAt: number };
+import { createRateLimiter, type LimitResult } from "@/server/security/rate-limit";
 
-const buckets = new Map<string, Bucket>();
+export { getClientIp } from "@/server/security/rate-limit";
 
-const WINDOW_MS = 60_000;
-const MAX_PER_WINDOW = 8;
+const TEN_MIN = 10 * 60_000;
 
-function touch(key: string): boolean {
-  const now = Date.now();
-  const current = buckets.get(key);
-  if (!current || current.resetAt <= now) {
-    buckets.set(key, { count: 1, resetAt: now + WINDOW_MS });
-    return true;
-  }
-  if (current.count >= MAX_PER_WINDOW) return false;
-  current.count += 1;
-  return true;
-}
+const byIp = createRateLimiter({ windowMs: TEN_MIN, max: 5, maxKeys: 20_000 });
+const byPhone = createRateLimiter({ windowMs: TEN_MIN, max: 3, maxKeys: 20_000 });
 
-export function allowLeadRequest(ip: string, phoneHash: string): boolean {
-  return touch(`ip:${ip}`) && touch(`phone:${phoneHash}`);
+export function allowLeadRequest(ip: string, phoneHash: string): LimitResult {
+  const ipResult = byIp.hit(`ip:${ip}`);
+  if (!ipResult.ok) return ipResult;
+  return byPhone.hit(`phone:${phoneHash}`);
 }
 
 export function hashPhone(phone: string): string {
@@ -28,10 +20,4 @@ export function hashPhone(phone: string): string {
     h = (h * 31 + digits.charCodeAt(i)) >>> 0;
   }
   return h.toString(16);
-}
-
-export function getClientIp(req: Request): string {
-  const xf = req.headers.get("x-forwarded-for");
-  if (xf) return xf.split(",")[0]?.trim() || "unknown";
-  return req.headers.get("x-real-ip") || "unknown";
 }

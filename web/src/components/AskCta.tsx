@@ -4,10 +4,21 @@ import { useTranslations } from "next-intl";
 import { useLead } from "@/components/LeadModal";
 import { useSiteSettings } from "@/components/SiteSettingsProvider";
 
+const UZ_TELEGRAM_URL = "https://t.me/+998909522999";
+
+function resolveTelegramUrl(raw: string | undefined): string {
+  const value = raw?.trim() || "";
+  if (!value || /t\.me\/neyroport\/?$/i.test(value)) {
+    return UZ_TELEGRAM_URL;
+  }
+  return value;
+}
+
 export function AskCta() {
   const t = useTranslations();
   const { openLead } = useLead();
   const site = useSiteSettings();
+  const telegramUrl = resolveTelegramUrl(site.social.telegram);
 
   return (
     <aside className="ask-panel">
@@ -28,7 +39,7 @@ export function AskCta() {
       <a
         className="btn-ghost mt-3 w-full"
         style={{ borderColor: "rgba(255,255,255,0.2)", color: "#fff" }}
-        href={site.social.telegram}
+        href={telegramUrl}
         target="_blank"
         rel="noreferrer"
       >

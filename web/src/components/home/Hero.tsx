@@ -5,29 +5,23 @@ import { useTranslations } from "next-intl";
 import { useLang } from "@/components/LangProvider";
 
 const HERO_VIDEO_DESKTOP = "/media/hero.mp4";
-const HERO_VIDEO_TABLET = "/media/hero-tablet.mp4";
 const HERO_VIDEO_MOBILE = "/media/hero-mobile.mp4";
 const HERO_POSTER_MOBILE = "/media/hero-mobile-poster.jpg";
+const HERO_POSTER_DESKTOP = "/media/hero-video-frame.webp";
 
-type HeroVariant = "mobile" | "tablet" | "desktop";
+type HeroVariant = "mobile" | "desktop";
 
 function detectVariant(): HeroVariant {
   if (typeof window === "undefined") return "desktop";
   if (document.documentElement.classList.contains("np-fit")) return "desktop";
-  const w = window.innerWidth;
-  if (w <= 639) return "mobile";
-  if (w <= 959) return "tablet";
-  return "desktop";
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (fine) return "desktop";
+  return window.innerWidth <= 640 ? "mobile" : "desktop";
 }
 
 function srcForVariant(variant: HeroVariant): string {
-  if (variant === "mobile") return HERO_VIDEO_MOBILE;
-  if (variant === "tablet") return HERO_VIDEO_TABLET;
-  return HERO_VIDEO_DESKTOP;
+  return variant === "mobile" ? HERO_VIDEO_MOBILE : HERO_VIDEO_DESKTOP;
 }
-
-// Runs immediately when HTML parses so mobile video starts before JS hydration completes
-const HERO_VIDEO_BOOTSTRAP = `(function(){try{var v=document.getElementById("np-hero-video");if(!v)return;var fit=document.documentElement.classList.contains("np-fit");var w=window.innerWidth||0;var src=(!fit&&w<=639)?"${HERO_VIDEO_MOBILE}":(!fit&&w<=959)?"${HERO_VIDEO_TABLET}":"${HERO_VIDEO_DESKTOP}";v.defaultMuted=true;v.muted=true;v.playsInline=true;v.loop=true;v.autoplay=true;v.setAttribute("muted","");v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");v.setAttribute("autoplay","");if(src==="${HERO_VIDEO_DESKTOP}"){v.removeAttribute("poster");}else{v.setAttribute("poster","${HERO_POSTER_MOBILE}");}if(v.getAttribute("src")!==src){v.setAttribute("src",src);v.load();}var play=function(){try{v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){});}catch(e){}};play();v.addEventListener("loadedmetadata",play,{once:true});v.addEventListener("canplay",play,{once:true});window.addEventListener("touchstart",function(){if(v.paused)play();},{passive:true,once:true});}catch(e){}})();`;
 
 export function Hero() {
   const t = useTranslations("hero");
@@ -176,11 +170,8 @@ export function Hero() {
       </>
     );
 
-  const lockStill = !useVideo && locale === "ru";
-  const showCopy = useVideo || locale !== "ru";
-
   return (
-    <section className={`np-hero${lockStill ? " np-hero--locked" : ""}`} id="hero">
+    <section className="np-hero" id="hero">
       <div className="np-hero__media" aria-hidden>
         <video
           id="np-hero-video"
@@ -190,24 +181,21 @@ export function Hero() {
           muted
           loop
           playsInline
-          preload="auto"
-          poster={HERO_POSTER_MOBILE}
-          suppressHydrationWarning
+          preload="metadata"
         />
-        <script dangerouslySetInnerHTML={{ __html: HERO_VIDEO_BOOTSTRAP }} />
         <div className={`np-hero__still${useVideo ? " is-off" : ""}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={lockStill ? "/media/hero-body.png" : "/media/hero-video-frame.png"}
+            src={HERO_POSTER_DESKTOP}
             alt=""
-            className={lockStill ? "np-hero__body" : "np-hero__frame"}
+            className="np-hero__frame"
+            fetchPriority="high"
+            decoding="async"
           />
         </div>
       </div>
 
-      <div
-        className={`np-hero__content${showCopy ? "" : " np-hero__content--hidden"}`}
-      >
+      <div className="np-hero__content">
         <h1 className="np-hero__title">{title}</h1>
         <p className="np-hero__subtitle">{t("subtitle")}</p>
         <a href="#next" className="np-hero__scroll" aria-label="Scroll">

@@ -4,17 +4,6 @@ import { useEffect, type CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 
-/**
- * Full-viewport sticky stack.
- *
- * 1. A card pins at top:0 and fills the screen.
- * 2. It stays alone for --fx-hold — the next card is still below the fold.
- * 3. Only then the next full-screen card slides up and covers the previous.
- * 4. Scroll up is the same motion in reverse.
- *
- * Image and text share one CSS grid cell (no position:absolute on the photo).
- */
-
 type CardDef = {
   key: string;
   titleKey: "neuroTitle" | "whyTitle" | "title";
@@ -30,15 +19,15 @@ const CARDS: CardDef[] = [
     key: "neuro",
     titleKey: "neuroTitle",
     bodyKey: "neuroBody",
-    media: "/media/sections/fx-cards/card-1.png",
-    mediaPhone: "/media/sections/fx-cards/card-1-m.png",
+    media: "/media/sections/fx-cards/card-1.webp",
+    mediaPhone: "/media/sections/fx-cards/card-1-m.webp",
   },
   {
     key: "why",
     titleKey: "whyTitle",
     bodyKey: "whyBody",
-    media: "/media/sections/fx-cards/card-2.png",
-    mediaPhone: "/media/sections/fx-cards/card-2-m.png",
+    media: "/media/sections/fx-cards/card-2.webp",
+    mediaPhone: "/media/sections/fx-cards/card-2-m.webp",
   },
   {
     key: "effects",
@@ -55,8 +44,21 @@ export function EffectsStack() {
   const t = useTranslations("effects");
 
   useEffect(() => {
-    const nodes = document.querySelectorAll<HTMLVideoElement>(".np-fx-card video");
-    const play = (v: HTMLVideoElement) => {
+    const nodes = Array.from(
+      document.querySelectorAll<HTMLVideoElement>(".np-fx-card video[data-src]"),
+    );
+    if (!nodes.length) return;
+
+    const activate = (v: HTMLVideoElement) => {
+      // Never download desktop-only 2.87MB video when hidden on phone layout
+      if (v.offsetParent === null && window.getComputedStyle(v).display === "none") {
+        return;
+      }
+      const src = v.dataset.src;
+      if (src && v.getAttribute("src") !== src) {
+        v.setAttribute("src", src);
+        v.load();
+      }
       v.defaultMuted = true;
       v.muted = true;
       v.playsInline = true;
@@ -65,20 +67,22 @@ export function EffectsStack() {
       v.setAttribute("webkit-playsinline", "");
       v.play().catch(() => {});
     };
-    const stops: Array<() => void> = [];
-    nodes.forEach((v) => {
-      const onReady = () => play(v);
-      play(v);
-      v.addEventListener("loadeddata", onReady);
-      v.addEventListener("canplay", onReady);
-      stops.push(() => {
-        v.removeEventListener("loadeddata", onReady);
-        v.removeEventListener("canplay", onReady);
-      });
-    });
-    return () => {
-      stops.forEach((stop) => stop());
-    };
+
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const v = entry.target as HTMLVideoElement;
+            activate(v);
+            obs.unobserve(v);
+          }
+        }
+      },
+      { rootMargin: "600px 0px" },
+    );
+
+    nodes.forEach((v) => obs.observe(v));
+    return () => obs.disconnect();
   }, []);
 
   return (
@@ -96,13 +100,13 @@ export function EffectsStack() {
               {card.video ? (
                 <video
                   className="np-fx-card__media np-fx-card__media--desk"
-                  src={card.video}
+                  data-src={card.video}
                   poster={card.media}
                   autoPlay
                   muted
                   loop
                   playsInline
-                  preload="auto"
+                  preload="none"
                 />
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -111,6 +115,7 @@ export function EffectsStack() {
                   src={card.media}
                   alt=""
                   draggable={false}
+                  loading="lazy"
                   decoding="async"
                 />
               )}
@@ -124,6 +129,7 @@ export function EffectsStack() {
                 src={card.mediaPhone}
                 alt=""
                 draggable={false}
+                loading="lazy"
                 decoding="async"
               />
               <div className="np-fx-card__copy">

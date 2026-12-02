@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -11,6 +11,35 @@ import { useSiteSettings } from "@/components/SiteSettingsProvider";
 
 const LEFT = ["insult", "vestibulyarnie-narusheniya", "demieliniziruyushchie-zabolevaniya", "degenerativnye-zabolevaniya"];
 const RIGHT = ["sdvg", "dtsp", "insomniya", "rechevye-rasstroystva"];
+const UZ_TELEGRAM_URL = "https://t.me/+998909522999";
+
+function resolveTelegramUrl(raw: string | undefined): string {
+  const value = raw?.trim() || "";
+  if (!value || /t\.me\/neyroport\/?$/i.test(value)) {
+    return UZ_TELEGRAM_URL;
+  }
+  return value;
+}
+
+function InstagramIcon({ size }: { size: number }) {
+  return (
+    <svg viewBox="0 0 36 36" width={size} height={size} aria-hidden="true">
+      <rect width="36" height="36" rx="5" fill="#d4d8d9" />
+      <rect
+        x="9.5"
+        y="9.5"
+        width="17"
+        height="17"
+        rx="4.5"
+        fill="none"
+        stroke="#212429"
+        strokeWidth="2.1"
+      />
+      <circle cx="18" cy="18" r="4.1" fill="none" stroke="#212429" strokeWidth="2.1" />
+      <circle cx="22.8" cy="13.2" r="1.25" fill="#212429" />
+    </svg>
+  );
+}
 
 function Social({ children, href, label }: { children: ReactNode; href: string; label: string }) {
   return (
@@ -27,6 +56,16 @@ export function SiteMenu({ onClose }: { onClose: () => void }) {
   const { openLead } = useLead();
   const site = useSiteSettings();
   const bySlug = Object.fromEntries(diseases.map((d) => [d.slug, d]));
+  const telegramUrl = resolveTelegramUrl(site.social.telegram);
+  const instagramUrl = (site.social as Record<string, string | undefined>).instagram?.trim() || "";
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
 
   const mainLinks = [
     { href: "/about", label: t("about") },
@@ -36,19 +75,19 @@ export function SiteMenu({ onClose }: { onClose: () => void }) {
     { href: "/rent", label: t("rent") },
     { href: "/institutions", label: t("places") },
     { href: "/faq", label: t("faq") },
-    { href: "/news", label: locale === "ru" ? "Новости и публикации" : t("news") },
+    { href: "/news", label: t("newsFull") },
   ] as const;
 
   return (
     <div className="np-menu" role="dialog" aria-modal="true" aria-label={tc("menu")}>
       <div className="np-menu__sheet">
-      <button type="button" className="np-menu__close" onClick={onClose} aria-label="Close">
+      <button type="button" className="np-menu__close" onClick={onClose} aria-label={tc("close")}>
         <span />
       </button>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/media/product.png" alt="" className="np-menu__device" />
+      <img src="/media/product.webp" alt="" className="np-menu__device" decoding="async" />
 
-      <nav className="np-menu__nav" aria-label="Menu">
+      <nav className="np-menu__nav" aria-label={tc("menu")}>
         {mainLinks.map((item) => (
           <Link key={item.href} href={item.href} className="np-menu__link" onClick={onClose}>
             {item.label}
@@ -79,22 +118,21 @@ export function SiteMenu({ onClose }: { onClose: () => void }) {
           {t("ask")}
         </button>
         <div className="np-menu__socials">
-          <Social href={site.social.youtube} label="YouTube">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/media/menu-yt.svg" alt="" />
-          </Social>
-          <Social href={site.social.vk} label="VK">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/media/menu-vk.svg" alt="" />
-          </Social>
-          <Social href={site.social.telegram} label="Telegram">
+          {site.social.youtube ? (
+            <Social href={site.social.youtube} label="YouTube">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/media/menu-yt.svg" alt="" />
+            </Social>
+          ) : null}
+          <Social href={telegramUrl} label="Telegram">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/media/menu-tg.svg" alt="" />
           </Social>
-          <Social href={site.social.max} label="MAX">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/media/menu-max.png" alt="" />
-          </Social>
+          {instagramUrl ? (
+            <Social href={instagramUrl} label="Instagram">
+              <InstagramIcon size={42} />
+            </Social>
+          ) : null}
         </div>
       </div>
 

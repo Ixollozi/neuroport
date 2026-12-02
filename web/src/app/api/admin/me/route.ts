@@ -1,11 +1,19 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/server/auth/require-admin";
 
-export async function GET() {
+export async function GET(req: Request) {
   const auth = await requireAdmin();
-  if (!auth.ok) return auth.response;
+  if (!auth.ok) {
+    // The login page only probes for an existing session; answering 200 keeps the
+    // browser console free of a 401 for every visitor of the login form.
+    if (new URL(req.url).searchParams.get("probe") === "1") {
+      return NextResponse.json({ ok: false, authenticated: false });
+    }
+    return auth.response;
+  }
   return NextResponse.json({
     ok: true,
+    authenticated: true,
     email: auth.email,
     adminId: auth.adminId,
   });

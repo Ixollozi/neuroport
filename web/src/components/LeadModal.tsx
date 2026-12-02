@@ -21,7 +21,11 @@ const LeadContext = createContext<LeadContextValue | null>(null);
 
 export function LeadProvider({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
-  const openLead = useCallback(() => setOpen(true), []);
+  const [sessionId, setSessionId] = useState(0);
+  const openLead = useCallback(() => {
+    setSessionId((n) => n + 1);
+    setOpen(true);
+  }, []);
   const closeLead = useCallback(() => setOpen(false), []);
   const value = useMemo(
     () => ({ open, openLead, closeLead }),
@@ -31,7 +35,7 @@ export function LeadProvider({ children }: { children: React.ReactNode }) {
   return (
     <LeadContext.Provider value={value}>
       {children}
-      <LeadModal />
+      {open ? <LeadModal key={sessionId} /> : null}
     </LeadContext.Provider>
   );
 }
@@ -42,16 +46,36 @@ export function useLead() {
   return ctx;
 }
 
+function formatUzPhone(raw: string): string {
+  let digits = raw.replace(/\D/g, "");
+  if (digits.startsWith("998") && digits.length > 9) {
+    digits = digits.slice(3);
+  }
+  digits = digits.slice(0, 9);
+  if (!digits.length) return "";
+  if (digits.length <= 2) return `(${digits}`;
+  if (digits.length <= 5) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+  if (digits.length <= 7) {
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 5)}-${digits.slice(5)}`;
+  }
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 5)}-${digits.slice(5, 7)}-${digits.slice(7, 9)}`;
+}
+
 function LeadModal() {
   const t = useTranslations("lead");
   const { open, closeLead } = useLead();
-  const [status, setStatus] = useState<"idle" | "ok" | "err">("idle");
+  const [status, setStatus] = useState<"idle" | "ok" | "err" | "phone" | "limit">("idle");
   const [pending, setPending] = useState(false);
+  const [phoneVal, setPhoneVal] = useState("");
   const firstFieldRef = useRef<HTMLInputElement>(null);
+  const openedAtRef = useRef(0);
+
+  useEffect(() => {
+    openedAtRef.current = Date.now();
+  }, []);
 
   useEffect(() => {
     if (!open) return;
-    setStatus("idle");
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const tId = window.setTimeout(() => firstFieldRef.current?.focus(), 50);
@@ -72,6 +96,12 @@ function LeadModal() {
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
+    const digits = String(data.get("phone") || "").replace(/\D/g, "");
+    const localDigits = digits.startsWith("998") && digits.length > 9 ? digits.slice(3) : digits;
+    if (localDigits.length !== 9) {
+      setStatus("phone");
+      return;
+    }
     setPending(true);
     setStatus("idle");
     try {
@@ -81,14 +111,20 @@ function LeadModal() {
         body: JSON.stringify({
           name: data.get("name"),
           email: String(data.get("email") || "").trim(),
-          phone: String(data.get("phone") || "").trim(),
+          phone: `+998${localDigits}`,
           message: data.get("message"),
           consent: data.get("consent") === "on",
           website: data.get("website") || "",
+          elapsedMs: openedAtRef.current ? Date.now() - openedAtRef.current : undefined,
         }),
       });
+      if (res.status === 429) {
+        setStatus("limit");
+        return;
+      }
       if (!res.ok) throw new Error("fail");
       setStatus("ok");
+      setPhoneVal("");
       form.reset();
     } catch {
       setStatus("err");
@@ -113,6 +149,14 @@ function LeadModal() {
         className="np-lead__card"
         onPointerDown={(e) => e.stopPropagation()}
       >
+        <button
+          type="button"
+          className="np-lead__close"
+          onClick={closeLead}
+          aria-label={t("close")}
+        >
+          <span aria-hidden>×</span>
+        </button>
         <h2 id="np-lead-title" className="np-lead__title">
           {t("title")}
         </h2>
@@ -181,6 +225,8 @@ function LeadModal() {
                 autoComplete="tel"
                 placeholder="(00) 000-00-00"
                 aria-label={t("phone")}
+                value={phoneVal}
+                onChange={(e) => setPhoneVal(formatUzPhone(e.target.value))}
               />
             </div>
 
@@ -207,6 +253,10 @@ function LeadModal() {
 
             {status === "err" ? (
               <p className="np-lead__error">{t("error")}</p>
+            ) : status === "phone" ? (
+              <p className="np-lead__error">{t("phoneError")}</p>
+            ) : status === "limit" ? (
+              <p className="np-lead__error">{t("rateLimit")}</p>
             ) : null}
           </form>
         )}

@@ -8,6 +8,36 @@ import { useLead } from "@/components/LeadModal";
 import { diseases } from "@/content/site";
 import { useSiteSettings } from "@/components/SiteSettingsProvider";
 
+const UZ_TELEGRAM_URL = "https://t.me/+998909522999";
+
+function resolveTelegramUrl(raw: string | undefined): string {
+  const value = raw?.trim() || "";
+  if (!value || /t\.me\/neyroport\/?$/i.test(value)) {
+    return UZ_TELEGRAM_URL;
+  }
+  return value;
+}
+
+function InstagramIcon({ size }: { size: number }) {
+  return (
+    <svg viewBox="0 0 36 36" width={size} height={size} aria-hidden="true">
+      <rect width="36" height="36" rx="5" fill="#d4d8d9" />
+      <rect
+        x="9.5"
+        y="9.5"
+        width="17"
+        height="17"
+        rx="4.5"
+        fill="none"
+        stroke="#212429"
+        strokeWidth="2.1"
+      />
+      <circle cx="18" cy="18" r="4.1" fill="none" stroke="#212429" strokeWidth="2.1" />
+      <circle cx="22.8" cy="13.2" r="1.25" fill="#212429" />
+    </svg>
+  );
+}
+
 export function SiteFooter() {
   const t = useTranslations();
   const { locale } = useLang();
@@ -15,6 +45,8 @@ export function SiteFooter() {
   const site = useSiteSettings();
   const left = diseases.slice(0, 4);
   const right = diseases.slice(4, 8);
+  const telegramUrl = resolveTelegramUrl(site.social.telegram);
+  const instagramUrl = (site.social as Record<string, string | undefined>).instagram?.trim() || "";
 
   const links = [
     { href: "/about", label: t("nav.about") },
@@ -62,18 +94,21 @@ export function SiteFooter() {
             </a>
           ))}
           <div className="np-footer__social">
-            <a href={site.social.youtube} target="_blank" rel="noreferrer" aria-label="YouTube">
+            {site.social.youtube ? (
+              <a href={site.social.youtube} target="_blank" rel="noreferrer" aria-label="YouTube">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/media/yt.svg" alt="" loading="lazy" decoding="async" />
+              </a>
+            ) : null}
+            <a href={telegramUrl} target="_blank" rel="noreferrer" aria-label="Telegram">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/media/yt.svg" alt="" />
+              <img src="/media/tg.svg" alt="" loading="lazy" decoding="async" />
             </a>
-            <a href={site.social.vk} target="_blank" rel="noreferrer" aria-label="VK">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/media/vk.svg" alt="" />
-            </a>
-            <a href={site.social.telegram} target="_blank" rel="noreferrer" aria-label="Telegram">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/media/tg.svg" alt="" />
-            </a>
+            {instagramUrl ? (
+              <a href={instagramUrl} target="_blank" rel="noreferrer" aria-label="Instagram">
+                <InstagramIcon size={36} />
+              </a>
+            ) : null}
           </div>
           <Link href="/terms">{t("footer.terms")}</Link>
           <Link href="/privacy">{t("footer.privacy")}</Link>
@@ -83,11 +118,8 @@ export function SiteFooter() {
           <button type="button" onClick={openLead}>
             {t("cta.ask")}
           </button>
-          <a href={site.social.telegram} target="_blank" rel="noreferrer">
+          <a href={telegramUrl} target="_blank" rel="noreferrer">
             {t("cta.tg")}
-          </a>
-          <a href={site.social.max} target="_blank" rel="noreferrer">
-            {t("cta.max")}
           </a>
         </div>
       </div>

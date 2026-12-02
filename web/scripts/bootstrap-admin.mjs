@@ -24,17 +24,20 @@ async function main() {
   const settings = await prisma.siteSettings.findUnique({ where: { id: "default" } });
   const defaultPhones = ["+998 90 952 29 99", "+998 90 914 34 42"];
   const defaultPriceFrom = "14500000";
+  const defaultAddressRu = "г. Ташкент, Узбекистан";
+  const defaultAddressUz = "Toshkent sh., Oʻzbekiston";
+  const defaultTelegram = "https://t.me/+998909522999";
   if (!settings) {
     await prisma.siteSettings.create({
       data: {
         id: "default",
         phones: defaultPhones,
         email: "office@neyroport.uz",
-        addressRu: "г. Ташкент — адрес уточняется у менеджера",
-        addressUz: "Toshkent sh. — manzil menejerdan aniqlanadi",
-        telegram: "https://t.me/neyroport",
-        max: "https://max.ru/u/f9LHodD0cOJyqdX6q61gzwFpXqRI-FRHv9XQ7qaR4pCbtw2SecrWB0Ja7Pg",
-        vk: "https://vk.com/neyroport",
+        addressRu: defaultAddressRu,
+        addressUz: defaultAddressUz,
+        telegram: defaultTelegram,
+        max: "",
+        vk: "",
         youtube: "https://www.youtube.com/channel/UC4FEf5GFR-yHWuHOr5FGR3Q",
         priceFrom: defaultPriceFrom,
       },
@@ -46,15 +49,36 @@ async function main() {
       settings.phones.length > 0 &&
       settings.phones.every((p) => legacyPhones.has(p.trim()));
     const needsPriceUpdate = settings.priceFrom === "69900";
-    if (needsPhoneUpdate || needsPriceUpdate) {
+    const needsAddressUpdate =
+      /адрес уточняется/i.test(settings.addressRu) ||
+      /manzil menejerdan/i.test(settings.addressUz);
+    const needsTelegramUpdate = /^https?:\/\/(www\.)?t\.me\/neyroport\/?$/i.test(
+      settings.telegram.trim(),
+    );
+    const needsVkUpdate = /vk\.com\/neyroport/i.test(settings.vk);
+    const needsMaxUpdate = /^https?:\/\/(www\.)?max\.ru\//i.test(settings.max.trim());
+    if (
+      needsPhoneUpdate ||
+      needsPriceUpdate ||
+      needsAddressUpdate ||
+      needsTelegramUpdate ||
+      needsVkUpdate ||
+      needsMaxUpdate
+    ) {
       await prisma.siteSettings.update({
         where: { id: "default" },
         data: {
           ...(needsPhoneUpdate ? { phones: defaultPhones } : {}),
           ...(needsPriceUpdate ? { priceFrom: defaultPriceFrom } : {}),
+          ...(needsAddressUpdate
+            ? { addressRu: defaultAddressRu, addressUz: defaultAddressUz }
+            : {}),
+          ...(needsTelegramUpdate ? { telegram: defaultTelegram } : {}),
+          ...(needsVkUpdate ? { vk: "" } : {}),
+          ...(needsMaxUpdate ? { max: "" } : {}),
         },
       });
-      console.log("Placeholder SiteSettings updated to UZ phones/price");
+      console.log("Placeholder/legacy SiteSettings updated to UZ defaults");
     }
   }
 }

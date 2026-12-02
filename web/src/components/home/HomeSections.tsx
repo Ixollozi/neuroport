@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Activity,
   ArrowUpRight,
@@ -23,7 +23,7 @@ import { Link } from "@/i18n/navigation";
 import { useLead } from "@/components/LeadModal";
 import { useSiteSettings } from "@/components/SiteSettingsProvider";
 import { useCmsContent } from "@/components/CmsContentProvider";
-import { diseases } from "@/content/site";
+import { CERT_UZ_URL, INSTITUTIONS_NOTE, diseases } from "@/content/site";
 
 function formatPriceFrom(raw: string, locale: string) {
   const digits = raw.replace(/[^\d]/g, "");
@@ -48,7 +48,7 @@ export function RehabBlock() {
       <div className="np-block__inner np-rehab">
         <div className="np-rehab__device">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/media/rehab-device.png" alt="" />
+          <img src="/media/rehab-device.webp" alt="" loading="lazy" decoding="async" />
         </div>
         <div>
           <p className="np-kicker np-kicker--name">{t("diseasesSection.brand")}</p>
@@ -71,6 +71,18 @@ export function RehabBlock() {
     </section>
   );
 }
+
+const UZ_CERT_NO = "№ TT/X 08991/11/25";
+const UZ_CERT = {
+  ru: {
+    label: "Регистрационное удостоверение РУз",
+    note: "НейроПорт зарегистрирован в Республике Узбекистан (удостоверение от 28.11.2025) и прошёл клинические испытания.",
+  },
+  uz: {
+    label: "Oʻzbekiston roʻyxatdan oʻtish guvohnomasi",
+    note: "NeyroPort Oʻzbekiston Respublikasida roʻyxatdan oʻtgan (guvohnoma 28.11.2025) va klinik sinovlardan oʻtgan.",
+  },
+} as const;
 
 export function BentoBlock() {
   const t = useTranslations("product");
@@ -109,7 +121,7 @@ export function BentoBlock() {
               <h3>{t("ages")}</h3>
               <p className="np-muted">{t("agesText")}</p>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="np-bento__plates" src="/media/plates.png" alt="" />
+              <img className="np-bento__plates" src="/media/plates.png" alt="" loading="lazy" decoding="async" />
             </article>
             <article className="np-card np-bento__feel">
               <h3>{t("feelings")}</h3>
@@ -118,15 +130,15 @@ export function BentoBlock() {
           </div>
           <article className="np-card np-bento__cert">
             <h3>
-              {t("cert")}
+              {UZ_CERT[locale === "uz" ? "uz" : "ru"].label}
               <br />
-              <a href="https://disk.yandex.ru/i/Q7I456zHzlPN4Q" target="_blank" rel="noreferrer">
-                {t("certNo")} →
+              <a href={CERT_UZ_URL} target="_blank" rel="noreferrer">
+                {UZ_CERT_NO} →
               </a>
             </h3>
-            <p className="np-muted">{t("approved")}</p>
+            <p className="np-muted">{UZ_CERT[locale === "uz" ? "uz" : "ru"].note}</p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/media/splash-cert.png" alt="" />
+            <img src="/media/splash-cert.webp" alt="" loading="lazy" decoding="async" />
           </article>
         </div>
       </div>
@@ -151,13 +163,13 @@ export function RestoreBlock() {
         </div>
         <div className="np-restore__photos" aria-hidden>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/media/restore-a.jpg" alt="" />
+          <img src="/media/restore-a.jpg" alt="" loading="lazy" decoding="async" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/media/restore-b.jpg" alt="" />
+          <img src="/media/restore-b.jpg" alt="" loading="lazy" decoding="async" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/media/restore-icon.svg" alt="" />
+          <img src="/media/restore-icon.svg" alt="" loading="lazy" decoding="async" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/media/restore-c.jpg" alt="" />
+          <img src="/media/restore-c.jpg" alt="" loading="lazy" decoding="async" />
         </div>
       </div>
     </section>
@@ -200,6 +212,31 @@ export function ParentsBenefitsBlock() {
   const effects = t.raw("effects") as BenefitItem[];
   const highlights = t.raw("highlights") as BenefitHighlight[];
   const reasons = t.raw("reasons") as BenefitItem[];
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [activeCard, setActiveCard] = useState(0);
+
+  const handleGridScroll = () => {
+    const el = gridRef.current;
+    if (!el) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    if (maxScroll <= 0) return;
+    const next = el.scrollLeft >= maxScroll * 0.5 ? 1 : 0;
+    setActiveCard((prev) => (prev === next ? prev : next));
+  };
+
+  const scrollToCard = (index: number) => {
+    const el = gridRef.current;
+    if (!el) return;
+    const cards = el.querySelectorAll<HTMLElement>(".np-benefits__card");
+    const target = cards[index];
+    if (!target) return;
+    const padLeft = parseFloat(getComputedStyle(el).paddingLeft || "0") || 0;
+    el.scrollTo({
+      left: index === 0 ? 0 : Math.max(0, target.offsetLeft - padLeft),
+      behavior: "smooth",
+    });
+    setActiveCard(index);
+  };
 
   return (
     <section className="np-block np-block--white np-block--benefits" aria-label={t("title")}>
@@ -208,7 +245,11 @@ export function ParentsBenefitsBlock() {
           <p className="np-kicker">{t("eyebrow")}</p>
           <h2 className="np-h2">{t("title")}</h2>
         </div>
-        <div className="np-benefits__grid">
+        <div
+          ref={gridRef}
+          className="np-benefits__grid"
+          onScroll={handleGridScroll}
+        >
           <article className="np-benefits__card np-benefits__card--effects">
             <div className="np-benefits__card-head">
               <span className="np-benefits__eyebrow np-benefits__eyebrow--light">
@@ -285,6 +326,23 @@ export function ParentsBenefitsBlock() {
             </div>
           </article>
         </div>
+        <div className="np-benefits__dots" role="tablist" aria-label={t("title")}>
+          {[t("effectsEyebrow"), t("whyEyebrow")].map((label, idx) => (
+            <button
+              key={label}
+              type="button"
+              role="tab"
+              aria-selected={activeCard === idx}
+              aria-label={label}
+              className={
+                activeCard === idx
+                  ? "np-benefits__dot is-active"
+                  : "np-benefits__dot"
+              }
+              onClick={() => scrollToCard(idx)}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -305,7 +363,7 @@ export function DevicesBlock() {
           </div>
           <span className="np-device__more">{t("more")} →</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/media/device-plus.png" alt="" />
+          <img src="/media/device-plus.webp" alt="" loading="lazy" decoding="async" />
         </button>
         <button type="button" className="np-device np-device--base" onClick={openLead}>
           <div className="np-device__head">
@@ -315,7 +373,7 @@ export function DevicesBlock() {
           </div>
           <span className="np-device__more">{t("more")} →</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/media/device-base.png" alt="" />
+          <img src="/media/device-base.webp" alt="" loading="lazy" decoding="async" />
         </button>
       </div>
     </section>
@@ -401,7 +459,7 @@ export function ReviewsBlock() {
               <div className="np-review__who">
                 {photos[item.photoKey] ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img className="np-review__avatar" src={photos[item.photoKey]} alt="" />
+                  <img className="np-review__avatar" src={photos[item.photoKey]} alt="" loading="lazy" decoding="async" />
                 ) : null}
                 <h3>{item.name[locale]}</h3>
               </div>
@@ -426,9 +484,9 @@ export function ReviewsBlock() {
 export function StatsBlock() {
   const t = useTranslations("stats");
   const rows = [
-    { n: "78", file: "splash-78.png", num: "stat-num-78.svg", label: t("pos") },
-    { n: "22", file: "splash-22.png", num: "stat-num-22.svg", label: t("weak") },
-    { n: "0", file: "splash-0.png", num: "stat-num-0.svg", label: t("neg") },
+    { n: "78", file: "splash-78.webp", num: "stat-num-78.svg", label: t("pos") },
+    { n: "22", file: "splash-22.webp", num: "stat-num-22.svg", label: t("weak") },
+    { n: "0", file: "splash-0.webp", num: "stat-num-0.svg", label: t("neg") },
   ];
 
   return (
@@ -443,10 +501,10 @@ export function StatsBlock() {
           {rows.map((row) => (
             <div key={row.n} className="np-stats__row">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="np-stats__splash" src={`/media/${row.file}`} alt="" />
+              <img className="np-stats__splash" src={`/media/${row.file}`} alt="" loading="lazy" decoding="async" />
               <div className="np-stats__figwrap">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="np-stats__fig" src={`/media/${row.num}`} alt={`${row.n}%`} />
+                <img className="np-stats__fig" src={`/media/${row.num}`} alt={`${row.n}%`} loading="lazy" decoding="async" />
                 <p className="np-stats__label">{row.label}</p>
               </div>
             </div>
@@ -496,6 +554,11 @@ export function PlacesBlock() {
             </button>
           </div>
         </div>
+        {visible.length ? (
+          <p style={{ margin: "0 0 16px", fontSize: 14, color: "var(--muted)" }}>
+            {INSTITUTIONS_NOTE[locale === "uz" ? "uz" : "ru"]}
+          </p>
+        ) : null}
         <div className="np-review-grid">
           {visible.map((item, i) => (
             <article key={item.slug} className="np-card np-place">
@@ -503,8 +566,10 @@ export function PlacesBlock() {
               <h3>{item.name[locale]}</h3>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={`/media/place-${((start + i) % 5) + 1}.${(start + i) % 5 === 4 ? "jpg" : "png"}`}
+                src={`/media/place-${((start + i) % 5) + 1}.${(start + i) % 5 === 4 ? "jpg" : "webp"}`}
                 alt=""
+                loading="lazy"
+                decoding="async"
               />
             </article>
           ))}

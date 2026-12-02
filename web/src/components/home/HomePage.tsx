@@ -18,10 +18,10 @@ export function HomePage() {
     <div className="np-home">
       <Hero />
       <RehabBlock />
+      <ParentsBenefitsBlock />
       <BentoBlock />
       <EffectsStack />
       <RestoreBlock />
-      <ParentsBenefitsBlock />
       <div className="np-slope">
         <DevicesBlock />
         <ReviewsBlock />
